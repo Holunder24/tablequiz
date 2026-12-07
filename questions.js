@@ -8,6 +8,9 @@
 // Welche Runde wann gespielt wird, wählst du am Abend auf der Quizmaster-Seite.
 // Punkte kannst du als Quizmaster für jede Antwort noch per Klick anpassen (0 / ½ / 1).
 
+// Stand der Fragen (wird auf der Quizmaster-Seite angezeigt)
+window.QUIZ_VERSION = "7.12. – 21:10 Uhr";
+
 window.QUIZ_ROUNDS = [
   {
     title: "Unnützes Weihnachtswissen",

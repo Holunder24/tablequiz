@@ -189,3 +189,4 @@ body.screen { color: #fff; }
 .screen .ranking .place { font-size: 2.4vw; }
 .screen .ranking .per { font-size: 1.3vw; color: rgba(255,255,255,.7); }
 .screen .muted { color: rgba(255,255,255,.7); }
+.status.nodot::before { content: none; }

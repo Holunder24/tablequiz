@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612072045">
+<link rel="stylesheet" href="style.css?v=202612072106">
 </head>
 <body>
 <div class="wrap wide">
   <header class="top">
     <h1><span class="star">★</span> Quizmaster · <span id="title"></span></h1>
-    <span class="status" id="status">verbinde…</span>
+    <span class="row" style="gap:8px"><span class="status nodot" id="qver" style="background:rgba(227,180,72,.25)"></span><span class="status" id="status">verbinde…</span></span>
   </header>
 
   <section id="gate" class="card" style="max-width:420px;margin:40px auto" hidden>
@@ -56,16 +56,17 @@
   </div>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612072045"></script>
-<script src="config.js?v=202612072045"></script>
-<script src="questions.js?v=202612072045"></script>
-<script src="common.js?v=202612072045"></script>
+<script src="vendor/mqtt.min.js?v=202612072106"></script>
+<script src="config.js?v=202612072106"></script>
+<script src="questions.js?v=202612072106"></script>
+<script src="common.js?v=202612072106"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
 const HOST_KEY = "tq_host_" + CFG.room;
 document.title = "Quizmaster · " + CFG.title;
 $("title").textContent = CFG.title;
+$("qver").textContent = "Fragen-Stand: " + (window.QUIZ_VERSION || "alt – bitte neu laden!");
 $("playerUrl").value = baseUrl();
 $("screenUrl").value = baseUrl() + "screen.html";
 
@@ -212,7 +213,7 @@ function renderControl() {
     html += `<div class="solution">Lösung: <strong>${esc(answerText(q))}</strong>${q.type === "estimate" ? ' <span class="muted">(Schätzfrage – nächster Wert bekommt 1 Punkt)</span>' : ""}</div>`;
     if (q.info) html += `<div class="notice ${G.phase === "reveal" ? "ok" : ""} small" style="margin-top:10px">🎙️ <strong>Zum Vorlesen${G.phase === "reveal" ? "" : " bei der Auflösung"}:</strong> ${esc(q.info)}</div>`;
   } else if (G.phase === "lobby") {
-    html += `<p>Die Tische können jetzt beitreten: <strong>${G.joined.length}</strong> von ${CFG.tables} verbunden.</p><p class="muted small">Tipp: Beamer-Ansicht öffnen – dort steht ein QR-Code zum Scannen.</p>`;
+    html += `<p>Die Tische können jetzt beitreten: <strong>${G.joined.length}</strong> von ${CFG.tables} verbunden.</p><p class="muted small">Die Tische scannen die QR-Karten auf ihren Tischen. Oben rechts siehst du den Fragen-Stand – er sollte „${esc(window.QUIZ_VERSION || "")}“ zeigen.</p>`;
   } else if (G.phase === "intro") {
     html += `<div class="question">${esc(R.title)}</div><p class="muted">${R.questions.length} Fragen</p>`;
   } else if (G.phase === "scores") {
