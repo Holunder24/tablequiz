@@ -41,10 +41,11 @@ window.QUIZ_ROUNDS = [
         info: "Laut Legende konnte sich eine arme Witwe keinen Baumschmuck leisten. Über Nacht webten Spinnen ihre Netze in den Baum – und die Morgensonne ließ sie golden und silbern glitzern. Daher soll auch das Lametta kommen."
       },
       {
-        type: "estimate",
-        q: "Schätzfrage: Wie viele Weihnachtsmänner (die „Jólasveinar“) gibt es in Island?",
-        answer: 13,
-        info: "Die 13 Weihnachtsgesellen kommen einer nach dem anderen – mit Namen wie Türenknaller, Wurstdieb und Fenstergucker."
+        type: "text",
+        q: "In einem Dorf in der Pfalz wird seit 2007 jedes Jahr im Januar eine Weltmeisterschaft ausgetragen – passend nach Weihnachten. In welcher Disziplin?",
+        answer: "Weihnachtsbaumwerfen",
+        accept: ["weihnachtsbaum werfen", "weihnachtsbäume werfen", "tannenbaumwerfen", "tannenbaum werfen", "tannenbäume werfen", "christbaumwerfen", "christbaum werfen", "baumwerfen", "bäume werfen", "weihnachtsbaum weitwurf", "tannenbaum weitwurf"],
+        info: "Die WM im Weihnachtsbaumwerfen findet in Weidenthal statt, einem Dorf mit rund 2.500 Einwohnern. Endlich eine sinnvolle Verwendung für den alten Baum!"
       },
       {
         type: "text",
@@ -61,9 +62,10 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "estimate",
-        q: "Schätzfrage: Wie viele Geschenke bekommt man im Lied „The Twelve Days of Christmas“ insgesamt?",
-        answer: 364,
-        info: "Jeden Tag kommen alle bisherigen Geschenke noch einmal dazu – macht 364. Fast eins für jeden Tag des Jahres."
+        q: "Schätzfrage: Wie viele Kilo Schokolade wurden 2025 in Deutschland hergestellt – umgerechnet pro Einwohner?",
+        answer: 12.1,
+        display: "12,1 kg pro Kopf",
+        info: "Laut Statistischem Bundesamt rund 12,1 Kilo pro Kopf – knapp zweieinhalb Tafeln pro Woche. Ein großer Teil davon geht allerdings in den Export."
       }
     ]
   },
