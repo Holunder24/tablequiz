@@ -7,10 +7,11 @@ Live-Tablequiz für die Weihnachtsfeier. Läuft komplett über GitHub Pages, ohn
 | `index.html` | Tische (Handys) | https://holunder24.github.io/tablequiz/ |
 | `host.html` | Quizmaster (PIN aus `config.js`) | https://holunder24.github.io/tablequiz/host.html |
 | `screen.html` | Beamer / TV mit QR-Code | https://holunder24.github.io/tablequiz/screen.html |
+| `qr.html` | QR-Karten zum Ausdrucken (ein Code pro Tisch) | https://holunder24.github.io/tablequiz/qr.html |
 
 ## Ablauf
 1. Quizmaster öffnet `host.html` (Laptop oder Tablet), Beamer zeigt `screen.html`.
-2. Die Tische scannen den QR-Code, wählen ihren Tisch und optional einen Teamnamen.
+2. Auf jedem Tisch steht eine QR-Karte aus `qr.html`. Wer scannt, landet direkt an seinem Tisch und kann optional einen Teamnamen eingeben.
 3. Quizmaster klickt sich durch: **Frage zeigen → Antworten schließen → Lösung zeigen → Nächste Frage**.
    Die Tische sehen immer nur die aktuelle Frage und können nicht vorspulen.
 4. Nach jeder Runde gibt es einen Zwischenstand, am Schluss den Endstand.

@@ -18,7 +18,7 @@
 
   <!-- Tisch wählen -->
   <section id="setup" class="card" hidden>
-    <h2>An welchem Tisch sitzt ihr?</h2>
+    <h2 id="setupTitle">An welchem Tisch sitzt ihr?</h2>
     <div class="table-grid" id="tableGrid"></div>
     <label class="lbl" for="teamName">Teamname <span class="muted small">(optional)</span></label>
     <input type="text" id="teamName" maxlength="30" placeholder="z. B. Die Glühweinengel" autocomplete="off">
@@ -88,6 +88,7 @@ function renderGrid() {
     return `<button data-t="${t}" class="${pickTable === t ? "sel" : ""}"><span class="n">${t}</span><span class="s">${esc(names[t] || "Tisch")}</span></button>`;
   }).join("");
   $("joinBtn").disabled = !pickTable;
+  if (pickTable && !$("teamName").value && names[pickTable]) $("teamName").value = names[pickTable];
 }
 $("tableGrid").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-t]");
@@ -106,12 +107,15 @@ $("joinBtn").addEventListener("click", () => {
 $("changeTable").addEventListener("click", () => {
   pickTable = me.table;
   $("teamName").value = me.name || "";
-  $("setup").hidden = false;
-  $("game").hidden = true;
-  renderGrid();
+  showSetup();
 });
 
-function showSetup() { $("setup").hidden = false; $("game").hidden = true; renderGrid(); }
+function showSetup(fixedTable) {
+  $("setup").hidden = false; $("game").hidden = true;
+  $("tableGrid").hidden = !!fixedTable;
+  $("setupTitle").textContent = fixedTable ? `🎄 Willkommen an Tisch ${fixedTable}!` : "An welchem Tisch sitzt ihr?";
+  renderGrid();
+}
 function showGame() { $("setup").hidden = true; $("game").hidden = false; render(); }
 
 // ---------- Ansicht ----------
@@ -217,8 +221,17 @@ function submit() {
   render();
 }
 
-// Start
-if (me.table) showGame(); else showSetup();
+// Start – QR-Code am Tisch: index.html?tisch=3
+const qrTable = Number(new URLSearchParams(location.search).get("tisch"));
+if (qrTable >= 1 && qrTable <= CFG.tables) {
+  history.replaceState(null, "", location.pathname); // Parameter aus der Adresse nehmen
+  if (me.table === qrTable) showGame();
+  else {
+    pickTable = qrTable;
+    $("teamName").value = "";
+    showSetup(qrTable);
+  }
+} else if (me.table) showGame(); else showSetup();
 </script>
 </body>
 </html>
