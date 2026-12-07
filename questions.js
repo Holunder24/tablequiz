@@ -13,9 +13,10 @@ window.QUIZ_ROUNDS = [
     title: "Unnützes Weihnachtswissen",
     questions: [
       {
-        type: "estimate",
-        q: "Schätzfrage: In welchem Jahr wurde „Jingle Bells“ als allererstes Lied im Weltraum gespielt?",
-        answer: 1965,
+        type: "text",
+        q: "Welches Lied wurde 1965 als allererstes Lied im Weltraum gespielt?",
+        answer: "Jingle Bells",
+        accept: ["jinglebells", "jingle bell", "jingel bells"],
         info: "Im Dezember 1965 meldeten die Gemini-6-Astronauten scherzhaft ein „UFO“ mit Schlitten – und spielten dann auf einer eingeschmuggelten Mundharmonika und Glöckchen „Jingle Bells“."
       },
       {
@@ -33,11 +34,11 @@ window.QUIZ_ROUNDS = [
         info: "Nach altem Volksglauben sind an Heiligabend Hexen und böse Geister unterwegs – also kommen alle Besen weg."
       },
       {
-        type: "choice",
-        q: "In Katalonien schlagen Kinder an Weihnachten mit Stöcken auf einen Holzstamm, bis er Süßigkeiten „kackt“. Wie heißt er?",
-        options: ["Tronco Loco", "Caga Tió", "Pupsi Navidad", "El Kackalog"],
-        answer: "Caga Tió",
-        info: "Der Caga Tió bekommt ein Gesicht und eine Decke, wird im Dezember „gefüttert“ – und an Weihnachten mit Liedern und Stockschlägen zum Geschenke-Machen gebracht."
+        type: "text",
+        q: "In Katalonien schlagen Kinder an Weihnachten mit Stöcken auf einen Holzstamm mit Gesicht. Was „macht“ der Stamm dann?",
+        answer: "Er kackt Süßigkeiten und Geschenke",
+        accept: ["kackt", "kacken", "kacke", "kackt süßigkeiten", "scheißt", "scheissen", "scheisst", "kotet", "süßigkeiten", "geschenke", "kackt geschenke", "macht süßigkeiten", "spuckt süßigkeiten aus", "gibt süßigkeiten", "gibt geschenke"],
+        info: "Er heißt „Caga Tió“ – frei übersetzt „Kack-Stamm“. Er bekommt ein Gesicht und eine Decke, wird im Dezember „gefüttert“ – und an Weihnachten mit Liedern und Stockschlägen zum Geschenke-Machen gebracht."
       },
       {
         type: "estimate",
@@ -164,10 +165,10 @@ window.QUIZ_ROUNDS = [
         info: "Das Rathaus steht auf sumpfigem Boden – deshalb trägt es ein Wald aus 6.026 Buchenpfählen."
       },
       {
-        type: "choice",
-        q: "Was soll Stadtdirektor Tramm laut Legende geantwortet haben, als Kaiser Wilhelm II. nach den Kosten des Rathauses fragte?",
-        options: ["„Fragen Sie lieber nicht, Majestät.“", "„Zehn Millionen Mark, und alles bar bezahlt, Majestät.“", "„Das zahlt die Versicherung, Majestät.“", "„Einen Butterkeks pro Ziegel, Majestät.“"],
-        answer: "„Zehn Millionen Mark, und alles bar bezahlt, Majestät.“",
+        type: "text",
+        q: "Kaiser Wilhelm II. fragte nach den Kosten des Neuen Rathauses. Stadtdirektor Tramm soll geantwortet haben: „Zehn Millionen Mark, und alles ___ bezahlt, Majestät.“ Welches Wort fehlt?",
+        answer: "bar",
+        accept: ["in bar", "bar bezahlt", "alles bar"],
         info: "Hannoverscher Stolz in einem Satz – ob er wirklich so fiel, ist nicht belegt, erzählt wird er trotzdem gern."
       },
       {
