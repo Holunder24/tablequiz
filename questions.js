@@ -76,21 +76,21 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "choice",
-        q: "Auch HDI sitzt in Hannover. Wofür stand HDI bei der Gründung 1903?",
-        options: ["Hannoversches Darlehens-Institut", "Haftpflichtverband der deutschen Eisen- und Stahlindustrie", "Hilfskasse deutscher Ingenieure", "Haus-, Dach- und Inventarversicherung"],
-        answer: "Haftpflichtverband der deutschen Eisen- und Stahlindustrie"
-      },
-      {
-        type: "choice",
-        q: "Als was startete die Hannoversche Lebensversicherung im Jahr 1875?",
+        q: "Als was startete die Hannoversche Lebensversicherung ursprünglich?",
         options: ["Als Verein preußischer Beamter", "Als Sterbekasse für Pferde", "Als Feuerkasse der Bäcker", "Als Kegelclub mit Rentenkasse"],
         answer: "Als Verein preußischer Beamter"
       },
       {
+        type: "estimate",
+        q: "Schätzfrage: Welchen runden Geburtstag (in Jahren) feierte die Hannoversche Lebensversicherung 2025?",
+        answer: 150,
+        display: "150 Jahre (gegründet 1875)"
+      },
+      {
         type: "choice",
-        q: "Lloyd's of London ist der berühmteste Versicherungsmarkt der Welt. Wo fing alles an?",
-        options: ["Im Tower of London", "In einem Kaffeehaus", "Auf einem Piratenschiff", "In einer Bank"],
-        answer: "In einem Kaffeehaus"
+        q: "Welche Sparte ist seit 1968 die größte der VHV?",
+        options: ["Bauversicherung", "Lebensversicherung", "Kfz-Versicherung", "Rechtsschutz"],
+        answer: "Kfz-Versicherung"
       },
       {
         type: "choice",
