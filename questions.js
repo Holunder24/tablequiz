@@ -35,10 +35,10 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "text",
-        q: "In Katalonien schlagen Kinder an Weihnachten mit Stöcken auf einen Holzstamm mit Gesicht. Was „macht“ der Stamm dann?",
-        answer: "Er kackt Süßigkeiten und Geschenke",
-        accept: ["kackt", "kacken", "kacke", "kackt süßigkeiten", "scheißt", "scheissen", "scheisst", "kotet", "süßigkeiten", "geschenke", "kackt geschenke", "macht süßigkeiten", "spuckt süßigkeiten aus", "gibt süßigkeiten", "gibt geschenke"],
-        info: "Er heißt „Caga Tió“ – frei übersetzt „Kack-Stamm“. Er bekommt ein Gesicht und eine Decke, wird im Dezember „gefüttert“ – und an Weihnachten mit Liedern und Stockschlägen zum Geschenke-Machen gebracht."
+        q: "In der Ukraine hängt man traditionell etwas in den Weihnachtsbaum, das bei uns eher weggeputzt wird. Was?",
+        answer: "Spinnennetze",
+        accept: ["spinnennetz", "spinnweben", "spinnwebe", "spinnen", "spinne", "spinnenweben", "netze"],
+        info: "Laut Legende konnte sich eine arme Witwe keinen Baumschmuck leisten. Über Nacht webten Spinnen ihre Netze in den Baum – und die Morgensonne ließ sie golden und silbern glitzern. Daher soll auch das Lametta kommen."
       },
       {
         type: "estimate",
