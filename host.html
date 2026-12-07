@@ -96,33 +96,6 @@ const qid = (r = G.round, i = G.qi) => `r${r}q${i}`;
 const answerText = (q) => q.display || String(q.answer);
 const persist = () => save(HOST_KEY, G);
 
-function isCorrect(q, given) {
-  const g = norm(given);
-  if (!g) return false;
-  if (q.type === "choice") return given === q.answer;
-  const acc = [q.answer].concat(q.accept || []).map(norm);
-  const words = g.split(" ");
-  return acc.some((a) => {
-    if (g === a || (a.length >= 3 && (" " + g + " ").includes(" " + a + " "))) return true;
-    // Tippfehler tolerieren: ganze Antwort oder einzelne Wörter
-    const tol = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0;
-    if (!tol) return false;
-    if (lev(g, a) <= tol) return true;
-    const n = a.split(" ").length;
-    for (let i = 0; i + n <= words.length; i++) if (lev(words.slice(i, i + n).join(" "), a) <= tol) return true;
-    return false;
-  });
-}
-
-function lev(a, b) {
-  if (Math.abs(a.length - b.length) > 3) return 99;
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-}
-
 function autoScore() {
   const q = cur(); const id = qid();
   const ans = G.answers[id] || {};

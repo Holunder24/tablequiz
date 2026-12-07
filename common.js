@@ -89,3 +89,58 @@ function rankRows(scores, names) {
 function fmtPts(p) {
   return String(Math.round(p * 10) / 10).replace(".", ",");
 }
+
+// ===== Antwort-Prüfung für Eintippfragen =====
+// Zählt als richtig, wenn alle wichtigen Wörter einer erlaubten Antwort vorkommen –
+// egal in welcher Reihenfolge, mit Füllwörtern, kleinen Tippfehlern oder anderer Endung.
+const STOPWORDS = new Set(["und", "mit", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einer", "einen", "eines",
+  "wegen", "gegen", "durch", "im", "in", "von", "vom", "zu", "zum", "zur", "als", "ihre", "ihr", "ihren", "sein", "seine",
+  "auf", "an", "am", "oder", "bei", "beim", "so", "halt", "glaube", "glaub", "ich", "wir", "es", "ist", "sind"]);
+
+function stem(w) {
+  for (const suf of ["innen", "ern", "en", "er", "es", "e", "n", "s"]) {
+    if (w.length - suf.length >= 4 && w.endsWith(suf)) return w.slice(0, -suf.length);
+  }
+  return w;
+}
+
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 3) return 99;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+  {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    // vertauschte Buchstaben zählen als ein Fehler ("Olso" = "Oslo")
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+
+// erlaubte Tippfehler je Wortlänge: bis 3 Buchstaben keiner, 4–7 einer, ab 8 zwei
+const typoTol = (w) => (w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0);
+
+function wordMatch(given, wanted) {
+  if (given === wanted) return true;
+  const gs = stem(given), ws = stem(wanted);
+  if (gs === ws) return true;
+  const tol = typoTol(wanted);
+  return tol > 0 && lev(given, wanted) <= tol;
+}
+
+function isCorrect(q, given) {
+  const g = norm(given);
+  if (!g) return false;
+  if (q.type === "choice") return given === q.answer;
+  const gWords = g.split(" ").filter((w) => !STOPWORDS.has(w));
+  const accepted = [q.answer].concat(q.accept || []).map(norm);
+  return accepted.some((a) => {
+    if (g === a) return true;
+    // zusammen oder getrennt geschrieben ("Baller Kalle" = "Ballerkalle")
+    const gj = g.replace(/ /g, ""), aj = a.replace(/ /g, "");
+    if (gj === aj || lev(gj, aj) <= typoTol(aj)) return true;
+    const aWords = a.split(" ").filter((w) => !STOPWORDS.has(w));
+    if (!aWords.length) return false;
+    return aWords.every((x) => gWords.some((y) => wordMatch(y, x)));
+  });
+}

@@ -70,10 +70,10 @@ window.QUIZ_ROUNDS = [
     title: "VHV, Versicherungen & Hannover",
     questions: [
       {
-        type: "choice",
-        q: "Wofür stand die Abkürzung „VHV“ ursprünglich?",
-        options: ["Verband Hannoverscher Versicherer", "Vereinigte Haftpflichtversicherung", "Versicherung für Haus & Verkehr", "Viel hilft viel"],
+        type: "text",
+        q: "Wofür stand die Abkürzung „VHV“ ursprünglich? (Tipp: Es hat nichts mit Hannover zu tun.)",
         answer: "Vereinigte Haftpflichtversicherung",
+        accept: ["vereinigte haftpflicht", "vereinigte haftpflichtversicherer", "vereinte haftpflichtversicherung"],
         info: "Heute steht VHV für „Vereinigte Hannoversche Versicherung“ – angefangen hat alles mit Haftpflicht."
       },
       {
@@ -90,10 +90,10 @@ window.QUIZ_ROUNDS = [
         info: "Gegründet für die Bauwirtschaft – deshalb ist Bau bis heute ein Kerngeschäft der VHV."
       },
       {
-        type: "choice",
-        q: "Als was startete die Hannoversche Lebensversicherung ursprünglich?",
-        options: ["Als Verein preußischer Beamter", "Als Sterbekasse für Pferde", "Als Feuerkasse der Bäcker", "Als Kegelclub mit Rentenkasse"],
-        answer: "Als Verein preußischer Beamter",
+        type: "text",
+        q: "Für welche Berufsgruppe wurde die Hannoversche Lebensversicherung ursprünglich als Verein gegründet?",
+        answer: "Preußische Beamte",
+        accept: ["beamte", "beamter", "beamten", "staatsbeamte", "preussische beamte"],
         info: "Als „Preußischer Beamten-Verein“ sollte sie Beamte und ihre Familien absichern."
       },
       {
@@ -111,11 +111,11 @@ window.QUIZ_ROUNDS = [
         info: "Seit 1968 ist Kfz die größte Sparte der VHV."
       },
       {
-        type: "estimate",
-        q: "Schätzfrage: Für wie viele Millionen Dollar wurden Heidi Klums Beine versichert?",
-        answer: 2,
-        display: "2 Millionen Dollar",
-        info: "Und das Kuriose: Ein Bein ist weniger wert – wegen einer Narbe, weil sie als junges Mädchen in Glasscherben gefallen ist."
+        type: "text",
+        q: "Heidi Klums Beine wurden für rund 2 Millionen Dollar versichert – aber ein Bein ist weniger wert. Warum?",
+        answer: "Wegen einer Narbe",
+        accept: ["narbe", "glasscherben", "scherben", "in scherben gefallen", "vernarbt"],
+        info: "Als junges Mädchen ist sie in Glasscherben gefallen – die Narbe macht das eine Bein laut Versicherer weniger wert."
       },
       {
         type: "text",
@@ -171,10 +171,10 @@ window.QUIZ_ROUNDS = [
         info: "Hannoverscher Stolz in einem Satz – ob er wirklich so fiel, ist nicht belegt, erzählt wird er trotzdem gern."
       },
       {
-        type: "choice",
-        q: "Was ist eine „Lüttje Lage“?",
-        options: ["Ein Mittagsschlaf auf dem Schützenfest", "Bier und Korn gleichzeitig aus zwei Gläsern trinken", "Ein kleiner Schützenhut", "Eine Bratwurst ohne Brötchen"],
-        answer: "Bier und Korn gleichzeitig aus zwei Gläsern trinken",
+        type: "text",
+        q: "Bei einer „Lüttjen Lage“ trinkt man zwei Getränke gleichzeitig aus zwei Gläsern. Welche?",
+        answer: "Bier und Korn",
+        accept: ["bier und schnaps", "bier und kurzer", "bier und klarer", "bier und weizenkorn"],
         info: "Beide Gläser in einer Hand, der Korn läuft ins Bier – wer kleckert, hat verloren. Bitte nicht heute Abend üben!"
       },
       {
