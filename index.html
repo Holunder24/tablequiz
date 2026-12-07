@@ -178,7 +178,9 @@ function renderQuestion(v) {
   if (ph === "closed") {
     const given = myAnswer != null ? myAnswer : null;
     if (q.type !== "choice" || given == null) html += `<div class="notice">${given != null ? `Eure Antwort: <strong>${esc(given)}</strong>` : received ? "Euer Tisch hat geantwortet." : "Keine Antwort abgegeben."}</div>`;
-    html += `<div class="notice warn">⏳ Antworten sind geschlossen. Gleich kommt die Auflösung.</div>`;
+    html += state.batch
+      ? `<div class="notice ok">✓ Antworten geschlossen. Die Auflösung gibt's am Ende der Runde – gleich kommt die nächste Frage.</div>`
+      : `<div class="notice warn">⏳ Antworten sind geschlossen. Gleich kommt die Auflösung.</div>`;
   }
 
   if (ph === "reveal") {
@@ -191,11 +193,12 @@ function renderQuestion(v) {
       html += `<div class="notice">Euer Tisch hat keine Antwort abgegeben.</div>`;
     }
     if (res != null) {
-      html += res >= 1 ? `<div class="notice ok">🎉 Richtig! +${fmtPts(res)} Punkt</div>`
+      const est = q.type === "estimate";
+      html += res >= 1 ? `<div class="notice ok">${est ? "🎯 Am nächsten dran!" : "🎉 Richtig!"} +${fmtPts(res)} Punkt</div>`
         : res > 0 ? `<div class="notice warn">Fast! +${fmtPts(res)} Punkte</div>`
-        : `<div class="notice bad">Leider nicht. 0 Punkte</div>`;
+        : `<div class="notice bad">${est ? "Ein anderer Tisch war näher dran." : "Leider nicht."} 0 Punkte</div>`;
     }
-    html += `<p class="muted small center" style="margin-top:14px">Warte auf die nächste Frage…</p>`;
+    html += `<p class="muted small center" style="margin-top:14px">${state.batch ? "Gleich kommt die nächste Lösung…" : "Warte auf die nächste Frage…"}</p>`;
   }
   v.innerHTML = html;
 
