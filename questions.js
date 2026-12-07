@@ -107,11 +107,10 @@ window.QUIZ_ROUNDS = [
         info: "Gegründet 1875 – damit ist die Hannoversche 44 Jahre älter als die VHV selbst."
       },
       {
-        type: "text",
-        q: "Welche Sparte ist seit 1968 die größte der VHV?",
-        answer: "Kfz-Versicherung",
-        accept: ["kfz", "auto", "autoversicherung", "kraftfahrt", "kraftfahrzeug", "kfz versicherung", "autos"],
-        info: "Seit 1968 ist Kfz die größte Sparte der VHV."
+        type: "estimate",
+        q: "Schätzfrage: Kfz ist heute die größte Sparte der VHV. Seit welchem Jahr?",
+        answer: 1968,
+        info: "Seit 1968 – also schon seit fast 60 Jahren ist Kfz die Nummer eins bei der VHV."
       },
       {
         type: "text",
