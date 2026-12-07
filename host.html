@@ -70,9 +70,12 @@ $("playerUrl").value = baseUrl();
 $("screenUrl").value = baseUrl() + "screen.html";
 
 function fresh() {
-  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, names: {}, joined: [], answers: {}, points: {} };
+  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], names: {}, joined: [], answers: {}, points: {} };
 }
 let G = load(HOST_KEY, null) || fresh();
+if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
+const unplayed = () => ROUNDS.map((_, r) => r).filter((r) => !G.order.includes(r));
+const roundNo = (r = G.round) => G.order.indexOf(r) + 1;
 let conn = null;
 
 // ---------- PIN ----------
@@ -85,8 +88,6 @@ $("pinBtn").addEventListener("click", () => {
   if ($("pin").value.trim() === String(CFG.hostPin)) unlock(); else $("pinErr").hidden = false;
 });
 $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pinBtn").click(); });
-let ok = false; try { ok = sessionStorage.getItem("tq_pin_ok") === "1"; } catch (e) {}
-if (ok) unlock(); else { $("gate").hidden = false; $("pin").focus(); }
 
 // ---------- Helfer ----------
 const cur = () => ROUNDS[G.round] && ROUNDS[G.round].questions[G.qi];
@@ -148,8 +149,8 @@ function participants() {
 
 function computeScores() {
   return participants().map((t) => {
-    const perRound = ROUNDS.map((R, r) => R.questions.reduce((s, _, i) => s + ((G.points[qid(r, i)] || {})[t] || 0), 0));
-    return { table: t, perRound: perRound.slice(0, Math.max(1, G.round + 1)), total: perRound.reduce((a, b) => a + b, 0) };
+    const perRound = G.order.map((r) => ROUNDS[r].questions.reduce((s, _, i) => s + ((G.points[qid(r, i)] || {})[t] || 0), 0));
+    return { table: t, perRound, total: perRound.reduce((a, b) => a + b, 0) };
   }).sort((a, b) => b.total - a.total || a.table - b.table);
 }
 
@@ -159,7 +160,7 @@ function publishState() {
   const q = cur();
   const s = {
     gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length,
-    roundTitle: R ? R.title : "", qCount: R ? R.questions.length : 0,
+    roundTitle: R && roundNo() ? `Runde ${roundNo()} – ${R.title}` : "", qCount: R ? R.questions.length : 0,
     tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title
   };
   if (["question", "closed", "reveal"].includes(G.phase) && q) {
@@ -181,30 +182,36 @@ function publishState() {
 function step() {
   const R = ROUNDS[G.round];
   switch (G.phase) {
-    case "lobby": G.round = 0; G.qi = 0; G.phase = "intro"; break;
     case "intro": G.phase = "question"; break;
     case "question": autoScore(); G.phase = "closed"; break;
     case "closed": G.phase = "reveal"; break;
     case "reveal":
       if (G.qi < R.questions.length - 1) { G.qi++; G.phase = "question"; }
-      else G.phase = G.round < ROUNDS.length - 1 ? "scores" : "end";
+      else G.phase = unplayed().length ? "scores" : "end";
       break;
-    case "scores": G.round++; G.qi = 0; G.phase = "intro"; break;
   }
   publishState(); renderAll();
 }
 
+function startRound(r) {
+  G.round = r; G.qi = 0;
+  if (!G.order.includes(r)) G.order.push(r);
+  G.phase = "intro";
+  publishState(); renderAll();
+}
+function endQuiz() { G.phase = "end"; publishState(); renderAll(); }
+
 function primaryLabel() {
   const R = ROUNDS[G.round];
   switch (G.phase) {
-    case "lobby": return "▶ Quiz starten – " + ROUNDS[0].title;
+    case "lobby": return null;
     case "intro": return "▶ Frage 1 zeigen";
     case "question": return "⏹ Antworten schließen";
     case "closed": return "💡 Lösung zeigen";
     case "reveal":
       if (G.qi < R.questions.length - 1) return `▶ Nächste Frage (${G.qi + 2}/${R.questions.length})`;
-      return G.round < ROUNDS.length - 1 ? "📊 Runde beenden – Zwischenstand zeigen" : "🏆 Endstand zeigen";
-    case "scores": return "▶ " + ROUNDS[G.round + 1].title + " starten";
+      return unplayed().length ? "📊 Runde beenden – Zwischenstand zeigen" : "🏆 Endstand zeigen";
+    case "scores": return null;
     case "end": return null;
   }
 }
@@ -215,7 +222,7 @@ function renderAll() { renderControl(); renderAnswers(); renderScores(); }
 function renderControl() {
   const R = ROUNDS[G.round]; const q = cur();
   const phaseText = { lobby: "Warteraum", intro: "Rundenstart", question: "Frage läuft – Tische antworten", closed: "Antworten geschlossen", reveal: "Lösung wird gezeigt", scores: "Zwischenstand wird gezeigt", end: "Quiz beendet" }[G.phase];
-  let html = `<div class="qmeta"><span class="pill ${G.phase === "question" ? "live" : ""}">${phaseText}</span><span class="pill">${esc(R.title)}</span>`;
+  let html = `<div class="qmeta"><span class="pill ${G.phase === "question" ? "live" : ""}">${phaseText}</span>${G.phase !== "lobby" ? `<span class="pill">Runde ${roundNo()} · ${esc(R.title)}</span>` : ""}`;
   if (["question", "closed", "reveal"].includes(G.phase)) html += `<span class="pill">Frage ${G.qi + 1}/${R.questions.length}</span>`;
   html += `</div>`;
 
@@ -228,14 +235,14 @@ function renderControl() {
   } else if (G.phase === "intro") {
     html += `<div class="question">${esc(R.title)}</div><p class="muted">${R.questions.length} Fragen</p>`;
   } else if (G.phase === "scores") {
-    html += `<p>Zwischenstand nach ${esc(R.title)} wird auf allen Geräten angezeigt.</p>`;
+    html += `<p>Zwischenstand nach Runde ${roundNo()} wird auf allen Geräten angezeigt.</p><p><strong>Wie geht's weiter?</strong></p>`;
   } else if (G.phase === "end") {
     html += `<p>Der Endstand wird angezeigt. 🎉</p>`;
   }
 
   // Fortschritt
-  html += `<div class="progress">` + ROUNDS.map((Rr, r) => Rr.questions.map((_, i) => {
-    const done = r < G.round || (r === G.round && (i < G.qi || (i === G.qi && ["reveal", "scores", "end"].includes(G.phase))));
+  html += `<div class="progress">` + G.order.map((r) => ROUNDS[r].questions.map((_, i) => {
+    const done = r !== G.round || i < G.qi || (i === G.qi && ["reveal", "scores", "end"].includes(G.phase));
     const isCur = r === G.round && i === G.qi && ["question", "closed"].includes(G.phase);
     return `<span class="${isCur ? "cur" : done ? "done" : ""}"></span>`;
   }).join("") + `<span style="background:none;width:8px"></span>`).join("") + `</div>`;
@@ -245,8 +252,15 @@ function renderControl() {
   if (label) html += `<button class="big" id="nextBtn" style="flex:1">${label}</button>`;
   if (G.phase === "closed") html += `<button class="secondary" id="reopenBtn">↩ Wieder öffnen</button>`;
   html += `</div>`;
+  if (G.phase === "lobby" || G.phase === "scores") {
+    html += `<div style="display:grid;gap:10px">` + unplayed().map((r) =>
+      `<button class="big" data-round="${r}">▶ ${G.phase === "lobby" ? "Starten mit" : `Runde ${G.order.length + 1}:`} ${esc(ROUNDS[r].title)}</button>`).join("") +
+      (G.phase === "scores" ? `<button class="secondary big" id="endBtn">🏆 Hier beenden – Endstand zeigen</button>` : "") + `</div>`;
+  }
   $("control").innerHTML = html;
   const nb = $("nextBtn"); if (nb) nb.addEventListener("click", step);
+  $("control").querySelectorAll("[data-round]").forEach((b) => b.addEventListener("click", () => startRound(Number(b.dataset.round))));
+  const eb = $("endBtn"); if (eb) eb.addEventListener("click", () => { if (confirm("Quiz beenden und Endstand zeigen?")) endQuiz(); });
   const rb = $("reopenBtn"); if (rb) rb.addEventListener("click", () => { G.phase = "question"; publishState(); renderAll(); });
 }
 
@@ -319,6 +333,9 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 // ---------- Start ----------
+let ok = false; try { ok = sessionStorage.getItem("tq_pin_ok") === "1"; } catch (e) {}
+setTimeout(() => { if (ok) unlock(); else { $("gate").hidden = false; $("pin").focus(); } }, 0);
+
 function start() {
   renderAll();
   conn = connectQuiz({

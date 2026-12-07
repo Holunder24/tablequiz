@@ -4,11 +4,12 @@
 //                    Kleine Tippfehler werden automatisch toleriert.
 //       "estimate" = Schätzfrage (Zahl). Beim Schließen bekommt der Tisch, der am nächsten dran ist, 1 Punkt.
 //                    display = wie die Lösung angezeigt wird (optional)
+// Welche Runde wann gespielt wird, wählst du am Abend auf der Quizmaster-Seite.
 // Punkte kannst du als Quizmaster für jede Antwort noch per Klick anpassen (0 / ½ / 1).
 
 window.QUIZ_ROUNDS = [
   {
-    title: "Runde 1 – Unnützes Weihnachtswissen",
+    title: "Unnützes Weihnachtswissen",
     questions: [
       {
         type: "choice",
@@ -59,7 +60,7 @@ window.QUIZ_ROUNDS = [
     ]
   },
   {
-    title: "Runde 2 – Unnützes VHV-Wissen",
+    title: "Unnützes Wissen: VHV, Versicherungen & Hannover",
     questions: [
       {
         type: "choice",
@@ -75,33 +76,33 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "choice",
+        q: "Auch HDI sitzt in Hannover. Wofür stand HDI bei der Gründung 1903?",
+        options: ["Hannoversches Darlehens-Institut", "Haftpflichtverband der deutschen Eisen- und Stahlindustrie", "Hilfskasse deutscher Ingenieure", "Haus-, Dach- und Inventarversicherung"],
+        answer: "Haftpflichtverband der deutschen Eisen- und Stahlindustrie"
+      },
+      {
+        type: "choice",
         q: "Als was startete die Hannoversche Lebensversicherung im Jahr 1875?",
         options: ["Als Verein preußischer Beamter", "Als Sterbekasse für Pferde", "Als Feuerkasse der Bäcker", "Als Kegelclub mit Rentenkasse"],
         answer: "Als Verein preußischer Beamter"
       },
       {
-        type: "estimate",
-        q: "Schätzfrage: Welchen runden Geburtstag (in Jahren) feierte die Hannoversche Lebensversicherung 2025?",
-        answer: 150,
-        display: "150 Jahre (gegründet 1875)"
+        type: "choice",
+        q: "Lloyd's of London ist der berühmteste Versicherungsmarkt der Welt. Wo fing alles an?",
+        options: ["Im Tower of London", "In einem Kaffeehaus", "Auf einem Piratenschiff", "In einer Bank"],
+        answer: "In einem Kaffeehaus"
       },
       {
         type: "choice",
-        q: "Die VHV ist ein Versicherungsverein auf Gegenseitigkeit (a. G.). Wem gehört sie damit?",
-        options: ["Dem Land Niedersachsen", "Den Mitgliedern, also den Versicherten", "Der Stadt Hannover", "Hannover 96"],
-        answer: "Den Mitgliedern, also den Versicherten"
+        q: "Heidi Klums Beine wurden für rund 2 Millionen Dollar versichert – aber ein Bein ist weniger wert. Warum?",
+        options: ["Es ist einen Zentimeter kürzer", "Wegen einer Narbe von Glasscherben", "Wegen eines Tattoos", "Sie hat es sich beim Skifahren gebrochen"],
+        answer: "Wegen einer Narbe von Glasscherben"
       },
       {
         type: "choice",
-        q: "Welches berühmte Bauprojekt hat die VHV als Bauversicherer unter anderem abgesichert?",
-        options: ["Kölner Dom", "Elbphilharmonie", "Schloss Neuschwanstein", "Brandenburger Tor"],
-        answer: "Elbphilharmonie"
-      },
-      {
-        type: "choice",
-        q: "Welche Sparte ist seit 1968 die größte der VHV?",
-        options: ["Bauversicherung", "Lebensversicherung", "Kfz-Versicherung", "Rechtsschutz"],
-        answer: "Kfz-Versicherung"
+        q: "Eine Agentur in Florida verkauft seit 1987 eine Versicherung, die schon Schäden bezahlt hat. Wogegen?",
+        options: ["Gegen Zombie-Angriffe", "Gegen Entführung durch Außerirdische", "Gegen einen Ausfall des Weihnachtsmanns", "Gegen Besuch der Schwiegermutter"],
+        answer: "Gegen Entführung durch Außerirdische"
       },
       {
         type: "estimate",
@@ -112,7 +113,7 @@ window.QUIZ_ROUNDS = [
     ]
   },
   {
-    title: "Runde 3 – Unnützes Hannover-Wissen",
+    title: "Unnützes Hannover-Wissen",
     questions: [
       {
         type: "choice",

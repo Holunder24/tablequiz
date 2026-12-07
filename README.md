@@ -14,9 +14,9 @@ Live-Tablequiz für die Weihnachtsfeier. Läuft komplett über GitHub Pages, ohn
 2. Auf jedem Tisch steht eine QR-Karte aus `qr.html`. Wer scannt, landet direkt an seinem Tisch und kann optional einen Teamnamen eingeben.
 3. Quizmaster klickt sich durch: **Frage zeigen → Antworten schließen → Lösung zeigen → Nächste Frage**.
    Die Tische sehen immer nur die aktuelle Frage und können nicht vorspulen.
-4. Nach jeder Runde gibt es einen Zwischenstand, am Schluss den Endstand.
+4. Welche Runde kommt, wählst du per Klick. Nach jeder Runde gibt es einen Zwischenstand – danach nächste Runde wählen oder „Hier beenden“.
 
-Runden: 1. Unnützes Weihnachtswissen · 2. Unnützes VHV-Wissen · 3. Unnützes Hannover-Wissen (je 8 Fragen).
+Runden (je 8 Fragen, Reihenfolge frei wählbar): Unnützes Weihnachtswissen · VHV, Versicherungen & Hannover · Unnützes Hannover-Wissen.
 
 Punkte werden beim Schließen automatisch vorgeschlagen (Auswahlfragen exakt, Freitext tolerant inkl. kleiner Tippfehler, Schätzfragen: nächster Wert gewinnt).
 Gleiche Antworten werden zusammengefasst, sodass jede Antwort nur einmal bewertet werden muss.
