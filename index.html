@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e2a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612080938">
+<link rel="stylesheet" href="style.css?v=202612081626">
 </head>
 <body>
 <div class="wrap">
@@ -44,9 +44,9 @@
   </section>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612080938"></script>
-<script src="config.js?v=202612080938"></script>
-<script src="common.js?v=202612080938"></script>
+<script src="vendor/mqtt.min.js?v=202612081626"></script>
+<script src="config.js?v=202612081626"></script>
+<script src="common.js?v=202612081626"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 document.title = CFG.title;
@@ -60,6 +60,14 @@ let state = null;
 let pick = null;     // Auswahl bei Multiple Choice / Text-Entwurf
 let editing = false; // Antwort wird gerade geändert
 let pickTable = me.table;
+// Geräte-Kennung: das erste Handy pro Tisch ist das Antwort-Handy, alle weiteren schauen zu
+const DEVICE = (() => {
+  let d = load("tq_device", null);
+  if (!d) { d = "d" + Math.random().toString(36).slice(2, 12); save("tq_device", d); }
+  return d;
+})();
+let lastClaim = 0;
+const isViewer = () => !!(state && state.owners && me.table && state.owners[me.table] && state.owners[me.table] !== DEVICE);
 
 // ---------- Verbindung ----------
 const conn = connectQuiz({
@@ -76,13 +84,15 @@ const conn = connectQuiz({
     if (sent.gameId !== data.gameId) { sent = { gameId: data.gameId, q: {} }; save(SENT_KEY, sent); }
     if (state && state.question && data.question && state.question.id !== data.question.id) { pick = null; editing = false; }
     state = data;
+    // Tisch hat (noch) kein Antwort-Handy -> dieses Handy meldet sich
+    if (me.table && !$("game").hidden && data.owners && !data.owners[me.table] && Date.now() - lastClaim > 3000) { lastClaim = Date.now(); sendJoin(); }
     if (!$("setup").hidden) renderGrid();
     render();
   }
 });
 
 function sendJoin() {
-  conn.publish(TOPIC.join, { table: me.table, name: me.name || "" });
+  conn.publish(TOPIC.join, { table: me.table, name: me.name || "", device: DEVICE });
 }
 
 // ---------- Tisch wählen ----------
@@ -124,7 +134,8 @@ function showGame() { $("setup").hidden = true; $("scanHint").hidden = true; $("
 function render() {
   if ($("game").hidden) return;
   const names = (state && state.names) || {};
-  $("meLabel").textContent = tableLabel(me.table, Object.assign({}, names, me.name ? { [me.table]: me.name } : {}));
+  $("meLabel").textContent = tableLabel(me.table, Object.assign({}, names, me.name && !isViewer() ? { [me.table]: me.name } : {}))
+    + (state && state.owners && state.owners[me.table] ? (isViewer() ? " · 👀 Zuschauer" : " · ✍️ Antwort-Handy") : "");
   const v = $("view");
   if (!state) {
     v.innerHTML = `<div class="waiting"><div class="tree">🎄</div><h2>Warte auf den Quizmaster…</h2><p class="muted">Sobald das Quiz startet, erscheint hier die erste Frage.</p></div>`;
@@ -145,10 +156,11 @@ function render() {
 function renderQuestion(v) {
   const q = state.question;
   const ph = state.phase;
-  const myAnswer = sent.q[q.id];
+  const viewer = isViewer();
+  const myAnswer = viewer ? null : sent.q[q.id];
   const received = (state.received || []).includes(me.table);
   const open = ph === "question";
-  const showForm = open && (myAnswer == null || editing);
+  const showForm = open && !viewer && (myAnswer == null || editing);
   let html = `<div class="qmeta"><span class="tag">${esc(state.roundTitle)} · Frage ${q.n} von ${state.qCount}</span></div>`;
   html += `<div class="question">${esc(q.text)}</div>`;
 
@@ -172,6 +184,10 @@ function renderQuestion(v) {
       ? `<div class="notice ok">✓ Beim Quizmaster angekommen. Ihr könnt sie noch ändern, bis die Frage geschlossen wird.</div>`
       : `<div class="notice warn">Wird gesendet…</div>`;
     html += `<p></p><button class="secondary block" id="editBtn">Antwort ändern</button>`;
+  }
+  if (open && viewer) {
+    html += `<div class="notice">👀 Ihr schaut zu. Die Antwort für euren Tisch schickt das Handy, das euren QR-Code zuerst gescannt hat – sagt eurem Tischsprecher Bescheid!</div>`;
+    html += received ? `<div class="notice ok">✓ Euer Tisch hat geantwortet.</div>` : `<div class="notice warn">⏳ Euer Tisch hat noch nicht geantwortet.</div>`;
   }
   if (open && showForm && myAnswer == null && received) {
     html += `<div class="notice ok">Euer Tisch hat schon von einem anderen Handy geantwortet. Wenn ihr hier sendet, wird die Antwort ersetzt.</div>`;
@@ -227,7 +243,7 @@ function submit() {
   const val = q.type === "choice" ? pick : (inp ? inp.value.trim() : "");
   if (val == null || val === "") { if (inp) inp.focus(); return; }
   sent.q[q.id] = val; save(SENT_KEY, sent);
-  conn.publish(TOPIC.answer, { qid: q.id, table: me.table, name: me.name || "", answer: val, ts: Date.now() });
+  conn.publish(TOPIC.answer, { qid: q.id, table: me.table, name: me.name || "", answer: val, ts: Date.now(), device: DEVICE });
   editing = false; pick = null;
   render();
 }

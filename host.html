@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612080938">
+<link rel="stylesheet" href="style.css?v=202612081626">
 </head>
 <body>
 <div class="wrap wide">
@@ -41,6 +41,11 @@
         <h2>Punktestand</h2>
         <div id="scores"></div>
       </section>
+      <section class="card">
+        <h2>Antwort-Handys</h2>
+        <p class="muted small" style="margin-top:-6px">Pro Tisch antwortet nur das Handy, das zuerst gescannt hat. Akku leer oder Handy gewechselt? „freigeben“ – dann übernimmt das nächste Handy am Tisch.</p>
+        <div id="owners"></div>
+      </section>
       <section class="card links">
         <h2>Links</h2>
         <label class="lbl small" style="margin-top:0">Für die Tische (Handys)</label>
@@ -56,10 +61,10 @@
   </div>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612080938"></script>
-<script src="config.js?v=202612080938"></script>
-<script src="questions.js?v=202612080938"></script>
-<script src="common.js?v=202612080938"></script>
+<script src="vendor/mqtt.min.js?v=202612081626"></script>
+<script src="config.js?v=202612081626"></script>
+<script src="questions.js?v=202612081626"></script>
+<script src="common.js?v=202612081626"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -71,10 +76,11 @@ $("playerUrl").value = baseUrl();
 $("screenUrl").value = baseUrl() + "screen.html";
 
 function fresh() {
-  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, names: {}, joined: [], answers: {}, points: {} };
+  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, owners: {}, names: {}, joined: [], answers: {}, points: {} };
 }
 let G = load(HOST_KEY, null) || fresh();
 if (G.batch === undefined) G.batch = false;
+if (!G.owners) G.owners = {};
 if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
 const unplayed = () => ROUNDS.map((_, r) => r).filter((r) => !G.order.includes(r));
 const roundNo = (r = G.round) => G.order.indexOf(r) + 1;
@@ -136,7 +142,7 @@ function publishState() {
   const s = {
     gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length, batch: !!G.batch,
     roundTitle: R && roundNo() ? `Runde ${roundNo()} – ${R.title}` : "", qCount: R ? R.questions.length : 0,
-    tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title,
+    tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title, owners: G.owners,
     seq: (G.seq = (G.seq || 0) + 1)
   };
   if (["question", "closed", "reveal"].includes(G.phase) && q) {
@@ -303,7 +309,18 @@ function renderAnswers() {
   }));
 }
 
-function renderScores() { $("scores").innerHTML = rankRows(computeScores(), G.names); }
+function renderScores() {
+  $("scores").innerHTML = rankRows(computeScores(), G.names);
+  const ts = participants();
+  $("owners").innerHTML = ts.length
+    ? `<table class="ans-table">` + ts.map((t) => `<tr><td>${esc(tableLabel(t, G.names))}</td><td class="small muted">${G.owners[t] ? "✍️ Antwort-Handy steht" : "– noch keins"}</td><td style="text-align:right">${G.owners[t] ? `<button class="secondary small" data-free="${t}" style="padding:6px 10px">freigeben</button>` : ""}</td></tr>`).join("") + `</table>`
+    : `<p class="muted small">Noch keine Tische verbunden.</p>`;
+  $("owners").querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
+    const t = b.dataset.free;
+    if (!confirm(`Antwort-Handy von Tisch ${t} freigeben? Das nächste Handy an diesem Tisch übernimmt.`)) return;
+    delete G.owners[t]; publishState(); renderAll();
+  }));
+}
 
 // ---------- Links / Reset ----------
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
@@ -333,8 +350,13 @@ function start() {
       if (!t || t < 1 || t > CFG.tables) return;
       let changed = false;
       if (!G.joined.includes(t)) { G.joined.push(t); changed = true; }
+      // Antwort-Handy: das erste Gerät pro Tisch. Andere Geräte schauen nur zu.
+      const dev = String(d.device || "");
+      if (dev && !G.owners[t]) { G.owners[t] = dev; changed = true; }
+      const isOwner = !dev || G.owners[t] === dev;
+      if (!isOwner) { if (changed) { publishState(); renderAll(); } return; }
       const name = String(d.name || "").slice(0, 30).trim();
-      if (name && G.names[t] !== name) { G.names[t] = name; changed = true; }
+      if (name && !G.names[t]) { G.names[t] = name; changed = true; } // erster Teamname bleibt
       if (topic === TOPIC.answer) {
         if (G.phase !== "question" || d.qid !== qid()) { if (changed) { publishState(); renderAll(); } return; }
         G.answers[d.qid] = G.answers[d.qid] || {};
