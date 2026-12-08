@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612072106">
+<link rel="stylesheet" href="style.css?v=202612080845">
 </head>
 <body>
 <div class="wrap wide">
@@ -56,10 +56,10 @@
   </div>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612072106"></script>
-<script src="config.js?v=202612072106"></script>
-<script src="questions.js?v=202612072106"></script>
-<script src="common.js?v=202612072106"></script>
+<script src="vendor/mqtt.min.js?v=202612080845"></script>
+<script src="config.js?v=202612080845"></script>
+<script src="questions.js?v=202612080845"></script>
+<script src="common.js?v=202612080845"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -136,7 +136,8 @@ function publishState() {
   const s = {
     gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length, batch: !!G.batch,
     roundTitle: R && roundNo() ? `Runde ${roundNo()} – ${R.title}` : "", qCount: R ? R.questions.length : 0,
-    tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title
+    tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title,
+    seq: (G.seq = (G.seq || 0) + 1)
   };
   if (["question", "closed", "reveal"].includes(G.phase) && q) {
     s.question = { id: qid(), n: G.qi + 1, text: q.q, type: q.type, options: q.type === "choice" ? q.options : undefined };
@@ -324,7 +325,8 @@ function start() {
   renderAll();
   conn = connectQuiz({
     subscribe: [TOPIC.answer, TOPIC.join, TOPIC.hello],
-    onStatus: (s) => { setStatusDot($("status"), s); if (s === "online") publishState(); },
+    onStatus: (s, on, total) => setStatusDot($("status"), s, on, total),
+    onConnect: () => publishState(),
     onMessage: (topic, d) => {
       if (topic === TOPIC.hello) { publishState(); return; }
       const t = Number(d.table);

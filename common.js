@@ -7,33 +7,50 @@ const TOPIC = {
   hello: CFG.room + "/hello"
 };
 
-function connectQuiz({ subscribe, onMessage, onStatus }) {
-  const client = mqtt.connect(CFG.broker, {
-    clientId: "tq_" + Math.random().toString(16).slice(2, 12),
-    reconnectPeriod: 2000,
-    connectTimeout: 10000,
-    keepalive: 30,
-    clean: true
+// Verbindet sich mit ALLEN Servern aus config.js gleichzeitig.
+// Nachrichten gehen über jeden erreichbaren Server – blockiert ein Netz (z. B. Firmen-WLAN)
+// einen Server, läuft es über die anderen weiter. Doppelte Nachrichten werden aussortiert.
+function connectQuiz({ subscribe, onMessage, onStatus, onConnect }) {
+  const list = (CFG.brokers && CFG.brokers.length ? CFG.brokers : [{ url: CFG.broker }]);
+  const seen = new Set(), seenOrder = [];
+  const states = list.map(() => "connecting");
+  const report = () => {
+    const on = states.filter((x) => x === "online").length;
+    const agg = on ? "online" : states.includes("connecting") ? "connecting" : "offline";
+    onStatus && onStatus(agg, on, list.length);
+  };
+  const clients = list.map((b, i) => {
+    const opts = {
+      clientId: "tq_" + Math.random().toString(16).slice(2, 12),
+      reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true
+    };
+    if (b.username) { opts.username = b.username; opts.password = b.password; }
+    let c;
+    try { c = mqtt.connect(b.url, opts); } catch (e) { states[i] = "offline"; return null; }
+    c.on("connect", () => { states[i] = "online"; c.subscribe(subscribe, { qos: 1 }); report(); onConnect && onConnect(); });
+    c.on("reconnect", () => { if (states[i] !== "online") states[i] = "connecting"; report(); });
+    c.on("offline", () => { states[i] = "offline"; report(); });
+    c.on("close", () => { states[i] = "offline"; report(); });
+    c.on("error", (e) => console.warn("MQTT", b.url, e && e.message));
+    c.on("message", (topic, payload) => {
+      let data;
+      try { data = JSON.parse(payload.toString()); } catch (e) { return; }
+      if (data && data._id) {
+        if (seen.has(data._id)) return;
+        seen.add(data._id); seenOrder.push(data._id);
+        if (seenOrder.length > 1000) seen.delete(seenOrder.shift());
+      }
+      onMessage(topic, data);
+    });
+    return c;
   });
-  const status = (s) => onStatus && onStatus(s);
-  status("connecting");
-  client.on("connect", () => {
-    status("online");
-    client.subscribe(subscribe, { qos: 1 });
-  });
-  client.on("reconnect", () => status("connecting"));
-  client.on("offline", () => status("offline"));
-  client.on("close", () => status("offline"));
-  client.on("error", (e) => console.warn("MQTT", e && e.message));
-  client.on("message", (topic, payload) => {
-    let data;
-    try { data = JSON.parse(payload.toString()); } catch (e) { return; }
-    onMessage(topic, data);
-  });
+  report();
   return {
-    client,
+    clients,
     publish(topic, obj, opts) {
-      client.publish(topic, JSON.stringify(obj), Object.assign({ qos: 1 }, opts || {}));
+      const msg = JSON.stringify(Object.assign({ _id: Math.random().toString(36).slice(2) + Date.now().toString(36) }, obj));
+      const live = clients.filter((c, i) => c && states[i] === "online");
+      (live.length ? live : clients.filter(Boolean)).forEach((c) => c.publish(topic, msg, Object.assign({ qos: 1 }, opts || {})));
     }
   };
 }
@@ -68,11 +85,11 @@ function baseUrl() {
   return location.href.replace(/[^/]*([?#].*)?$/, "");
 }
 
-function setStatusDot(el, s) {
+function setStatusDot(el, s, on, total) {
   if (!el) return;
   el.dataset.status = s;
-  el.title = s === "online" ? "Verbunden" : s === "connecting" ? "Verbinde…" : "Keine Verbindung";
-  el.textContent = s === "online" ? "live" : s === "connecting" ? "verbinde…" : "offline";
+  el.title = s === "online" ? `Verbunden (${on} von ${total} Servern)` : s === "connecting" ? "Verbinde…" : "Keine Verbindung";
+  el.textContent = (s === "online" ? "live" : s === "connecting" ? "verbinde…" : "offline") + (total > 1 && s === "online" ? ` ${on}/${total}` : "");
 }
 
 function rankRows(scores, names) {

@@ -9,7 +9,7 @@
 // Punkte kannst du als Quizmaster für jede Antwort noch per Klick anpassen (0 / ½ / 1).
 
 // Stand der Fragen (wird auf der Quizmaster-Seite angezeigt)
-window.QUIZ_VERSION = "7.12. – 21:10 Uhr";
+window.QUIZ_VERSION = "8.12. – 9:00 Uhr";
 
 window.QUIZ_ROUNDS = [
   {
