@@ -139,6 +139,8 @@ const typoTol = (w) => (w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0);
 
 function wordMatch(given, wanted) {
   if (given === wanted) return true;
+  // zusammengesetzte Wörter: "Altbier" enthält "Bier", "Kornschnaps" enthält "Korn"
+  if (wanted.length >= 4 && given.length > wanted.length && (given.endsWith(wanted) || given.startsWith(wanted))) return true;
   const gs = stem(given), ws = stem(wanted);
   if (gs === ws) return true;
   const tol = typoTol(wanted);
@@ -150,6 +152,8 @@ function isCorrect(q, given) {
   if (!g) return false;
   if (q.type === "choice") return given === q.answer;
   const gWords = g.split(" ").filter((w) => !STOPWORDS.has(w));
+  // groups: aus jeder Gruppe muss mindestens ein Begriff vorkommen (z. B. ein Bier UND ein Schnaps)
+  if (q.groups && q.groups.every((grp) => grp.map(norm).some((x) => gWords.some((y) => wordMatch(y, x))))) return true;
   const accepted = [q.answer].concat(q.accept || []).map(norm);
   return accepted.some((a) => {
     if (g === a) return true;

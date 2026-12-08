@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612081626">
+<link rel="stylesheet" href="style.css?v=202612082014">
 </head>
 <body>
 <div class="wrap wide">
@@ -55,16 +55,21 @@
         <p></p>
         <button class="secondary block" onclick="window.open('qr.html','_blank')">🖨️ QR-Codes für die Tische drucken</button>
         <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <div style="display:grid;gap:8px;margin-bottom:8px">
+          <button class="secondary block" id="reportBtn">📋 Auswertung & Log anzeigen</button>
+          <div class="row"><button class="secondary" id="csvBtn" style="flex:1">⬇️ Antworten (Excel/CSV)</button><button class="secondary" id="jsonBtn" style="flex:1">⬇️ Log (JSON)</button></div>
+          <button class="secondary block" id="prevBtn" hidden>📋 Auswertung des vorherigen Spiels</button>
+        </div>
         <button class="secondary block" id="resetBtn">🔄 Neues Spiel starten (alles zurücksetzen)</button>
       </section>
     </div>
   </div>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612081626"></script>
-<script src="config.js?v=202612081626"></script>
-<script src="questions.js?v=202612081626"></script>
-<script src="common.js?v=202612081626"></script>
+<script src="vendor/mqtt.min.js?v=202612082014"></script>
+<script src="config.js?v=202612082014"></script>
+<script src="questions.js?v=202612082014"></script>
+<script src="common.js?v=202612082014"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -102,9 +107,16 @@ const cur = () => ROUNDS[G.round] && ROUNDS[G.round].questions[G.qi];
 const qid = (r = G.round, i = G.qi) => `r${r}q${i}`;
 const answerText = (q) => q.display || String(q.answer);
 const persist = () => save(HOST_KEY, G);
+const ARCHIVE_KEY = "tq_host_archive_" + CFG.room;
+function logEv(type, info) {
+  if (!G.log) G.log = [];
+  G.log.push(Object.assign({ t: Date.now(), type }, info || {}));
+  if (G.log.length > 5000) G.log.splice(0, G.log.length - 5000);
+}
 
 function autoScore() {
   const q = cur(); const id = qid();
+  setTimeout(() => { logEv("Auto-Bewertung", { frage: id, punkte: Object.assign({}, G.points[id] || {}) }); persist(); }, 0);
   const ans = G.answers[id] || {};
   G.points[id] = G.points[id] || {};
   const P = G.points[id];
@@ -176,6 +188,7 @@ function step() {
       else G.phase = unplayed().length ? "scores" : "end";
       break;
   }
+  logEv("Ablauf", { phase: G.phase, runde: roundNo(), frage: G.qi + 1 });
   publishState(); renderAll();
 }
 
@@ -183,9 +196,10 @@ function startRound(r) {
   G.round = r; G.qi = 0;
   if (!G.order.includes(r)) G.order.push(r);
   G.phase = "intro";
+  logEv("Runde gestartet", { runde: roundNo(), titel: ROUNDS[r].title });
   publishState(); renderAll();
 }
-function endQuiz() { G.phase = "end"; publishState(); renderAll(); }
+function endQuiz() { G.phase = "end"; logEv("Quiz beendet"); publishState(); renderAll(); }
 
 function primaryLabel() {
   const R = ROUNDS[G.round];
@@ -290,6 +304,7 @@ function renderAnswers() {
     box.querySelectorAll(".pts-btns button").forEach((b) => b.addEventListener("click", () => {
       G.points[id] = G.points[id] || {};
       b.dataset.ts.split(",").forEach((t) => { G.points[id][t] = Number(b.dataset.v); });
+      logEv("Punkte geändert", { frage: id, tische: b.dataset.ts, punkte: Number(b.dataset.v) });
       publishState(); renderAll();
     }));
     return;
@@ -318,7 +333,7 @@ function renderScores() {
   $("owners").querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
     const t = b.dataset.free;
     if (!confirm(`Antwort-Handy von Tisch ${t} freigeben? Das nächste Handy an diesem Tisch übernimmt.`)) return;
-    delete G.owners[t]; publishState(); renderAll();
+    delete G.owners[t]; logEv("Antwort-Handy freigegeben", { tisch: Number(t) }); publishState(); renderAll();
   }));
 }
 
@@ -331,35 +346,125 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("clic
 }));
 $("resetBtn").addEventListener("click", () => {
   if (!confirm("Wirklich alles zurücksetzen? Alle Antworten und Punkte gehen verloren.")) return;
-  G = fresh(); publishState(); renderAll();
+  try { const arch = load(ARCHIVE_KEY, []); arch.unshift(G); save(ARCHIVE_KEY, arch.slice(0, 3)); } catch (e) {}
+  G = fresh(); logEv("Neues Spiel gestartet"); logEv("Verbindung Quizmaster", { status: $("status").textContent }); publishState(); renderAll();
 });
+
+// ---------- Auswertung & Log ----------
+const typeName = { text: "Eintippen", estimate: "Schätzen", choice: "Auswahl" };
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString("de-DE");
+function tablesOf(g) {
+  const set = new Set((g.joined || []).map(Number));
+  for (const id in g.answers || {}) for (const t in g.answers[id]) set.add(Number(t));
+  return [...set].sort((a, b) => a - b);
+}
+function rowsOf(g) {
+  const rows = [];
+  const order = (g.order && g.order.length) ? g.order : [];
+  order.forEach((r, ri) => ROUNDS[r].questions.forEach((q, i) => {
+    const id = `r${r}q${i}`, ans = (g.answers || {})[id] || {}, pts = (g.points || {})[id] || {};
+    tablesOf(g).forEach((t) => rows.push({ runde: ri + 1, rundenTitel: ROUNDS[r].title, nr: i + 1, frage: q.q, typ: typeName[q.type], loesung: q.display || String(q.answer),
+      tisch: t, team: (g.names || {})[t] || "", antwort: ans[t] ? ans[t].answer : "", punkte: pts[t] != null ? pts[t] : "", gespielt: id in (g.answers || {}) || id in (g.points || {}) }));
+  }));
+  return rows;
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function buildReport(g) {
+  const tables = tablesOf(g), label = (t) => esc(tableLabel(t, g.names || {}));
+  const order = (g.order && g.order.length) ? g.order : [];
+  const totals = tables.map((t) => ({ t, sum: order.reduce((s, r) => s + ROUNDS[r].questions.reduce((x, _, i) => x + (((g.points || {})[`r${r}q${i}`] || {})[t] || 0), 0), 0) }))
+    .sort((a, b) => b.sum - a.sum);
+  let h = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auswertung Tablequiz</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1f2a26;background:#fff}h1{margin:0 0 4px}h2{background:#0e2a22;color:#fff;padding:6px 10px;border-radius:6px;margin-top:28px}
+.q{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0}.q h3{margin:0 0 4px;font-size:1rem}.sol{color:#1d5a37;font-weight:700}.muted{color:#777;font-size:.85rem}
+table{border-collapse:collapse;width:100%;margin-top:6px}td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left;font-size:.9rem;vertical-align:top}th{color:#777;font-size:.75rem;text-transform:uppercase}
+.p1{color:#1d5a37;font-weight:700}.p0{color:#b3262f}.ph{color:#a07400;font-weight:700}.none{color:#bbb}.ev td{font-size:.8rem}.ign{background:#fff3f3}</style></head><body>
+<h1>📋 Auswertung: ${esc(CFG.title)}</h1><p class="muted">Spiel-ID ${esc(g.gameId)} · erstellt ${new Date().toLocaleString("de-DE")} · ${tables.length} Tische · Runden gespielt: ${order.length}</p>
+<h2>Endstand</h2><table><tr><th>Platz</th><th>Tisch</th><th>Punkte</th></tr>${totals.map((x, i) => `<tr><td>${i + 1}.</td><td>${label(x.t)}</td><td><b>${fmtPts(x.sum)}</b></td></tr>`).join("")}</table>`;
+  order.forEach((r, ri) => {
+    h += `<h2>Runde ${ri + 1} – ${esc(ROUNDS[r].title)}</h2>`;
+    ROUNDS[r].questions.forEach((q, i) => {
+      const id = `r${r}q${i}`, ans = (g.answers || {})[id] || {}, pts = (g.points || {})[id] || {};
+      const played = id in (g.answers || {}) || id in (g.points || {});
+      h += `<div class="q"><h3>${i + 1}. ${esc(q.q)} <span class="muted">(${typeName[q.type]})</span></h3><div>Lösung: <span class="sol">${esc(q.display || q.answer)}</span></div>`;
+      if (!played) { h += `<p class="muted">Nicht gespielt oder keine Antworten.</p></div>`; return; }
+      h += `<table><tr><th>Tisch</th><th>Antwort</th><th>Punkte</th><th>Zeit</th></tr>` + tables.map((t) => {
+        const a = ans[t], p = pts[t];
+        const cls = p == null ? "none" : p >= 1 ? "p1" : p > 0 ? "ph" : "p0";
+        return `<tr><td>${label(t)}</td><td>${a ? esc(a.answer) : '<span class="none">– keine –</span>'}</td><td class="${cls}">${p == null ? "–" : fmtPts(p)}</td><td class="muted">${a && a.ts ? fmtTime(a.ts) : ""}</td></tr>`;
+      }).join("") + `</table></div>`;
+    });
+  });
+  const log = g.log || [];
+  h += `<h2>Log (${log.length} Einträge)</h2>`;
+  h += log.length ? `<table class="ev"><tr><th>Zeit</th><th>Ereignis</th><th>Details</th></tr>${log.map((e) => {
+    const { t, type, ...rest } = e;
+    return `<tr class="${/Ignoriert/.test(type) ? "ign" : ""}"><td>${fmtTime(t)}</td><td>${esc(type)}</td><td>${esc(Object.entries(rest).map(([k, v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v)).join(" · "))}</td></tr>`;
+  }).join("")}</table>` : `<p class="muted">Für dieses Spiel gibt es noch kein Log (Log-Funktion kam erst nach dem Start dazu). Die Antworten oben sind trotzdem vollständig.</p>`;
+  return h + `</body></html>`;
+}
+function openReport(g) {
+  const html = buildReport(g);
+  const w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
+  if (!w) download(`auswertung-${g.gameId}.html`, html, "text/html");
+}
+$("reportBtn").addEventListener("click", () => openReport(G));
+$("csvBtn").addEventListener("click", () => {
+  const cols = ["runde", "rundenTitel", "nr", "frage", "typ", "loesung", "tisch", "team", "antwort", "punkte"];
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = "\ufeff" + cols.join(";") + "\n" + rowsOf(G).filter((r) => r.gespielt).map((r) => cols.map((c) => q(r[c])).join(";")).join("\n");
+  download(`tablequiz-antworten-${G.gameId}.csv`, csv, "text/csv;charset=utf-8");
+});
+$("jsonBtn").addEventListener("click", () => download(`tablequiz-log-${G.gameId}.json`, JSON.stringify(G, null, 2), "application/json"));
+const prevGames = load(ARCHIVE_KEY, []);
+if (prevGames.length) { $("prevBtn").hidden = false; $("prevBtn").addEventListener("click", () => openReport(load(ARCHIVE_KEY, [])[0])); }
 
 // ---------- Start ----------
 let ok = false; try { ok = sessionStorage.getItem("tq_pin_ok") === "1"; } catch (e) {}
 setTimeout(() => { if (ok) unlock(); else { $("gate").hidden = false; $("pin").focus(); } }, 0);
 
+let lastNet = "";
 function start() {
   renderAll();
   conn = connectQuiz({
     subscribe: [TOPIC.answer, TOPIC.join, TOPIC.hello],
-    onStatus: (s, on, total) => setStatusDot($("status"), s, on, total),
+    onStatus: (s, on, total) => {
+      setStatusDot($("status"), s, on, total);
+      const key = s + on;
+      if (key !== lastNet) { lastNet = key; logEv("Verbindung Quizmaster", { status: s, server: `${on}/${total}` }); }
+    },
     onConnect: () => publishState(),
     onMessage: (topic, d) => {
       if (topic === TOPIC.hello) { publishState(); return; }
       const t = Number(d.table);
       if (!t || t < 1 || t > CFG.tables) return;
       let changed = false;
-      if (!G.joined.includes(t)) { G.joined.push(t); changed = true; }
+      if (!G.joined.includes(t)) { G.joined.push(t); changed = true; logEv("Tisch verbunden", { tisch: t }); }
       // Antwort-Handy: das erste Gerät pro Tisch. Andere Geräte schauen nur zu.
       const dev = String(d.device || "");
-      if (dev && !G.owners[t]) { G.owners[t] = dev; changed = true; }
+      if (dev && !G.owners[t]) { G.owners[t] = dev; changed = true; logEv("Antwort-Handy festgelegt", { tisch: t, geraet: dev }); }
       const isOwner = !dev || G.owners[t] === dev;
-      if (!isOwner) { if (changed) { publishState(); renderAll(); } return; }
+      if (!isOwner) {
+        G.viewers = G.viewers || {};
+        if (topic === TOPIC.answer) logEv("Ignoriert: Antwort vom Zuschauer-Handy", { tisch: t, geraet: dev, frage: d.qid, antwort: String(d.answer).slice(0, 120) });
+        else if (!G.viewers[dev]) { G.viewers[dev] = t; logEv("Zuschauer-Handy", { tisch: t, geraet: dev }); }
+        persist();
+        if (changed) { publishState(); renderAll(); } return;
+      }
       const name = String(d.name || "").slice(0, 30).trim();
       if (name && !G.names[t]) { G.names[t] = name; changed = true; } // erster Teamname bleibt
       if (topic === TOPIC.answer) {
-        if (G.phase !== "question" || d.qid !== qid()) { if (changed) { publishState(); renderAll(); } return; }
+        if (G.phase !== "question" || d.qid !== qid()) {
+          logEv("Ignoriert: Antwort zu spät", { tisch: t, frage: d.qid, antwort: String(d.answer).slice(0, 120), aktuelle_phase: G.phase });
+          persist();
+          if (changed) { publishState(); renderAll(); } return;
+        }
         G.answers[d.qid] = G.answers[d.qid] || {};
+        logEv(G.answers[d.qid][t] ? "Antwort geändert" : "Antwort", { tisch: t, frage: d.qid, antwort: String(d.answer).slice(0, 120) });
         G.answers[d.qid][t] = { answer: String(d.answer).slice(0, 120), ts: d.ts };
         changed = true;
       }

@@ -9,7 +9,7 @@
 // Punkte kannst du als Quizmaster für jede Antwort noch per Klick anpassen (0 / ½ / 1).
 
 // Stand der Fragen (wird auf der Quizmaster-Seite angezeigt)
-window.QUIZ_VERSION = "8.12. – 16:45 Uhr";
+window.QUIZ_VERSION = "8.12. – 20:30 Uhr";
 
 window.QUIZ_ROUNDS = [
   {
@@ -180,6 +180,10 @@ window.QUIZ_ROUNDS = [
         q: "Bei einer „Lüttjen Lage“ trinkt man zwei Getränke gleichzeitig aus zwei Gläsern. Welche?",
         answer: "Bier und Korn",
         accept: ["bier und schnaps", "bier und kurzer", "bier und klarer", "bier und weizenkorn"],
+        groups: [
+          ["bier", "pils", "pilsener", "pilsner", "helles", "weizen", "export", "lager", "herrenhäuser", "gilde", "lindener"],
+          ["korn", "schnaps", "kurzer", "klarer", "wacholder", "weizenkorn", "doppelkorn", "kümmel", "köm", "aquavit"]
+        ],
         info: "Beide Gläser in einer Hand, der Korn läuft ins Bier – wer kleckert, hat verloren. Bitte nicht heute Abend üben!"
       },
       {
