@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612080845">
+<link rel="stylesheet" href="style.css?v=202612080938">
 </head>
 <body>
 <div class="wrap wide">
@@ -56,10 +56,10 @@
   </div>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612080845"></script>
-<script src="config.js?v=202612080845"></script>
-<script src="questions.js?v=202612080845"></script>
-<script src="common.js?v=202612080845"></script>
+<script src="vendor/mqtt.min.js?v=202612080938"></script>
+<script src="config.js?v=202612080938"></script>
+<script src="questions.js?v=202612080938"></script>
+<script src="common.js?v=202612080938"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -71,10 +71,10 @@ $("playerUrl").value = baseUrl();
 $("screenUrl").value = baseUrl() + "screen.html";
 
 function fresh() {
-  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: true, names: {}, joined: [], answers: {}, points: {} };
+  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, names: {}, joined: [], answers: {}, points: {} };
 }
 let G = load(HOST_KEY, null) || fresh();
-if (G.batch === undefined) G.batch = true;
+if (G.batch === undefined) G.batch = false;
 if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
 const unplayed = () => ROUNDS.map((_, r) => r).filter((r) => !G.order.includes(r));
 const roundNo = (r = G.round) => G.order.indexOf(r) + 1;
@@ -159,7 +159,7 @@ function step() {
   const R = ROUNDS[G.round];
   switch (G.phase) {
     case "intro": G.phase = "question"; break;
-    case "question": autoScore(); G.phase = "closed"; break;
+    case "question": autoScore(); G.phase = G.batch ? "closed" : "reveal"; break;
     case "closed":
       if (!G.batch) G.phase = "reveal";
       else if (G.qi < R.questions.length - 1) { G.qi++; G.phase = "question"; }
@@ -186,7 +186,7 @@ function primaryLabel() {
   switch (G.phase) {
     case "lobby": return null;
     case "intro": return "▶ Frage 1 zeigen";
-    case "question": return "⏹ Antworten schließen";
+    case "question": return G.batch ? "⏹ Antworten schließen" : "💡 Schließen & Lösung zeigen";
     case "closed":
       if (!G.batch) return "💡 Lösung zeigen";
       return G.qi < R.questions.length - 1 ? `▶ Nächste Frage (${G.qi + 2}/${R.questions.length})` : "💡 Auflösung der Runde starten";
