@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familien-Weihnachtsquiz</title>
+<meta name="theme-color" content="#0e2a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612232308">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="star">★</span> <span id="title">Tablequiz</span></h1>
+    <span class="status" id="status">verbinde…</span>
+  </header>
+
+  <!-- Tisch wählen -->
+  <section id="scanHint" class="card center" hidden>
+    <div style="font-size:3rem">📱</div>
+    <h2>Bitte scannt den QR-Code auf eurem Tisch</h2>
+    <p class="muted">Damit seid ihr automatisch eurem Tisch zugeordnet.</p>
+    <p><button class="ghost small" id="manualBtn">Kein QR-Code zur Hand? Tischnummer eingeben</button></p>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2 id="setupTitle">An welchem Tisch sitzt ihr?</h2>
+    <div class="table-grid" id="tableGrid"></div>
+    <label class="lbl" for="teamName">Teamname <span class="muted small">(optional)</span></label>
+    <input type="text" id="teamName" maxlength="30" placeholder="z. B. Die Glühweinengel" autocomplete="off">
+    <p></p>
+    <button class="block big" id="joinBtn" disabled>Los geht's</button>
+  </section>
+
+  <!-- Spiel -->
+  <section id="game" hidden>
+    <div class="row" style="color:#fff;margin-bottom:10px">
+      <strong id="meLabel"></strong>
+      <span class="spacer"></span>
+
+    </div>
+    <div class="card" id="view"></div>
+  </section>
+</div>
+
+<script src="../vendor/mqtt.min.js?v=202612232308"></script>
+<script src="config.js?v=202612232308"></script>
+<script src="../common.js?v=202612232308"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+document.title = CFG.title;
+$("title").textContent = CFG.title;
+
+const ME_KEY = "tq_me_" + CFG.room;
+const SENT_KEY = "tq_sent_" + CFG.room;
+let me = load(ME_KEY, { table: null, name: "" });
+let sent = load(SENT_KEY, { gameId: null, q: {} }); // qid -> antwort
+let state = null;
+let pick = null;     // Auswahl bei Multiple Choice / Text-Entwurf
+let editing = false; // Antwort wird gerade geändert
+let pickTable = me.table;
+// Geräte-Kennung: das erste Handy pro Tisch ist das Antwort-Handy, alle weiteren schauen zu
+const DEVICE = (() => {
+  let d = load("tq_device", null);
+  if (!d) { d = "d" + Math.random().toString(36).slice(2, 12); save("tq_device", d); }
+  return d;
+})();
+let lastClaim = 0;
+let localDeadline = null, lastQid = null;
+setInterval(() => tickTimer(localDeadline, state && state.timerTotal), 250);
+const isViewer = () => !!(state && state.owners && me.table && state.owners[me.table] && state.owners[me.table] !== DEVICE);
+
+// ---------- Verbindung ----------
+const conn = connectQuiz({
+  subscribe: [TOPIC.state],
+  onStatus: (s, on, total) => setStatusDot($("status"), s, on, total),
+  onConnect: () => {
+    conn.publish(TOPIC.hello, { t: Date.now() }, { qos: 0 });
+    if (me.table) sendJoin();
+  },
+  onMessage: (topic, data) => {
+    if (topic !== TOPIC.state) return;
+    if (state && data.gameId === state.gameId && data.seq && state.seq && data.seq < state.seq) return; // ältere Nachricht
+    if (state && data.gameId !== state.gameId) { pick = null; editing = false; }
+    if (sent.gameId !== data.gameId) { sent = { gameId: data.gameId, q: {} }; save(SENT_KEY, sent); }
+    if (state && state.question && data.question && state.question.id !== data.question.id) { pick = null; editing = false; }
+    localDeadline = syncDeadline(localDeadline, data, lastQid);
+    lastQid = data.question ? data.question.id : null;
+    state = data;
+    // Tisch hat (noch) kein Antwort-Handy -> dieses Handy meldet sich
+    if (me.table && !$("game").hidden && data.owners && !data.owners[me.table] && Date.now() - lastClaim > 3000) { lastClaim = Date.now(); sendJoin(); }
+    if (!$("setup").hidden) renderGrid();
+    render();
+  }
+});
+
+function sendJoin() {
+  conn.publish(TOPIC.join, { table: me.table, name: me.name || "", device: DEVICE });
+}
+
+// ---------- Tisch wählen ----------
+function renderGrid() {
+  const n = (state && state.tables) || CFG.tables;
+  const names = (state && state.names) || {};
+  $("tableGrid").innerHTML = Array.from({ length: n }, (_, i) => {
+    const t = i + 1;
+    return `<button data-t="${t}" class="${pickTable === t ? "sel" : ""}"><span class="n">${t}</span><span class="s">${esc(names[t] || "Tisch")}</span></button>`;
+  }).join("");
+  $("joinBtn").disabled = !pickTable;
+  if (pickTable && !$("teamName").value && names[pickTable]) $("teamName").value = names[pickTable];
+}
+$("tableGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-t]");
+  if (!b) return;
+  pickTable = Number(b.dataset.t);
+  const names = (state && state.names) || {};
+  if (!$("teamName").value && names[pickTable]) $("teamName").value = names[pickTable];
+  renderGrid();
+});
+$("joinBtn").addEventListener("click", () => {
+  me = { table: pickTable, name: $("teamName").value.trim() };
+  save(ME_KEY, me);
+  sendJoin();
+  showGame();
+});
+$("manualBtn").addEventListener("click", () => { $("scanHint").hidden = true; showSetup(); });
+
+function showSetup(fixedTable) {
+  $("setup").hidden = false; $("game").hidden = true; $("scanHint").hidden = true;
+  $("tableGrid").hidden = !!fixedTable;
+  $("setupTitle").textContent = fixedTable ? `🎄 Willkommen an Tisch ${fixedTable}!` : "An welchem Tisch sitzt ihr?";
+  renderGrid();
+}
+function showGame() { $("setup").hidden = true; $("scanHint").hidden = true; $("game").hidden = false; render(); }
+
+// ---------- Ansicht ----------
+function render() {
+  if ($("game").hidden) return;
+  const names = (state && state.names) || {};
+  $("meLabel").textContent = tableLabel(me.table, Object.assign({}, names, me.name && !isViewer() ? { [me.table]: me.name } : {}))
+    + (state && state.owners && state.owners[me.table] ? (isViewer() ? " · 👀 Zuschauer" : " · ✍️ Antwort-Handy") : "");
+  const v = $("view");
+  if (!state) {
+    v.innerHTML = `<div class="waiting"><div class="tree">🎄</div><h2>Warte auf den Quizmaster…</h2><p class="muted">Sobald das Quiz startet, erscheint hier die erste Frage.</p></div>`;
+    return;
+  }
+  const ph = state.phase;
+  if (ph === "lobby") {
+    v.innerHTML = `<div class="waiting"><div class="tree">🎄</div><h2>Ihr seid dabei!</h2><p class="muted">Gleich geht's los. Lasst das Handy offen – die Fragen erscheinen automatisch.</p></div>`;
+  } else if (ph === "intro") {
+    v.innerHTML = `<div class="waiting"><div class="tree">🔔</div><span class="tag">Gleich geht's los</span><h2>${esc(state.roundTitle)}</h2><p class="muted">${state.qCount} Fragen. Die erste kommt gleich.</p></div>`;
+  } else if (ph === "question" || ph === "closed" || ph === "reveal") {
+    renderQuestion(v);
+  } else if (ph === "scores" || ph === "end") {
+    v.innerHTML = `<span class="tag">${ph === "end" ? "Endstand" : "Zwischenstand"}</span><h2>${ph === "end" ? "🏆 Das Ergebnis" : "Wie steht's?"}</h2>${rankRows(state.scores, state.names)}${ph === "end" ? '<p class="center muted" style="margin-top:16px">Danke fürs Mitspielen & frohe Weihnachten! 🎅</p>' : '<p class="muted small" style="margin-top:12px">Die nächste Runde startet gleich.</p>'}`;
+  }
+}
+
+function renderQuestion(v) {
+  const q = state.question;
+  const ph = state.phase;
+  const viewer = isViewer();
+  const myAnswer = viewer ? null : sent.q[q.id];
+  const received = (state.received || []).includes(me.table);
+  const open = ph === "question";
+  const showForm = open && !viewer && (myAnswer == null || editing);
+  let html = `<div class="qmeta"><span class="tag">${esc(state.roundTitle)} · Frage ${q.n} von ${state.qCount}</span></div>`;
+  html += `<div class="question">${esc(q.text)}</div>`;
+  if (open) html += timerBoxHtml();
+
+  if (q.type === "choice") {
+    const sel = showForm ? pick : myAnswer;
+    html += `<div class="options">` + q.options.map((o, i) => {
+      let cls = sel === o ? "sel" : "";
+      if (ph === "reveal" && o === state.answer) cls = "correct";
+      return `<button data-opt="${esc(o)}" ${showForm ? "" : "disabled"} class="${cls}" style="${showForm ? "" : "cursor:default;opacity:1"}"><span class="letter">${"ABCDEFGH"[i]}</span><span>${esc(o)}</span></button>`;
+    }).join("") + `</div>`;
+    if (showForm) html += `<p></p><button class="block big" id="sendBtn" ${pick ? "" : "disabled"}>Antwort abschicken</button>`;
+  } else if (showForm) {
+    const isNum = q.type === "estimate";
+    html += `<input type="text" id="ansInput" ${isNum ? 'inputmode="decimal"' : ""} maxlength="80" placeholder="${isNum ? "Eure Schätzung (Zahl)" : "Eure Antwort"}" value="${esc(pick != null ? pick : myAnswer != null ? myAnswer : "")}" autocomplete="off">
+      <p></p><button class="block big" id="sendBtn">Antwort abschicken</button>`;
+  }
+
+  if (open && !showForm) {
+    if (q.type !== "choice") html += `<div class="notice">Eure Antwort: <strong>${esc(myAnswer)}</strong></div>`;
+    html += received
+      ? `<div class="notice ok">✓ Beim Quizmaster angekommen. Ihr könnt sie noch ändern, bis die Frage geschlossen wird.</div>`
+      : `<div class="notice warn">Wird gesendet…</div>`;
+    html += `<p></p><button class="secondary block" id="editBtn">Antwort ändern</button>`;
+  }
+  if (open && viewer) {
+    html += `<div class="notice">👀 Ihr schaut zu. Die Antwort für euren Tisch schickt das Handy, das euren QR-Code zuerst gescannt hat – sagt eurem Tischsprecher Bescheid!</div>`;
+    html += received ? `<div class="notice ok">✓ Euer Tisch hat geantwortet.</div>` : `<div class="notice warn">⏳ Euer Tisch hat noch nicht geantwortet.</div>`;
+  }
+  if (open && showForm && myAnswer == null && received) {
+    html += `<div class="notice ok">Euer Tisch hat schon von einem anderen Handy geantwortet. Wenn ihr hier sendet, wird die Antwort ersetzt.</div>`;
+  }
+
+  if (ph === "closed") {
+    const given = myAnswer != null ? myAnswer : null;
+    if (q.type !== "choice" || given == null) html += `<div class="notice">${given != null ? `Eure Antwort: <strong>${esc(given)}</strong>` : received ? "Euer Tisch hat geantwortet." : "Keine Antwort abgegeben."}</div>`;
+    html += state.batch
+      ? `<div class="notice ok">✓ Antworten geschlossen. Die Auflösung gibt's am Ende der Runde – gleich kommt die nächste Frage.</div>`
+      : `<div class="notice warn">⏳ Antworten sind geschlossen. Gleich kommt die Auflösung.</div>`;
+  }
+
+  if (ph === "reveal") {
+    const counted = state.given && state.given[me.table];
+    const res = state.results ? state.results[me.table] : undefined;
+    if (q.type !== "choice") html += `<p class="muted small" style="margin:14px 0 6px">Richtige Antwort</p><div class="answerbox">${esc(state.answer)}</div>`;
+    if (counted != null) {
+      if (q.type !== "choice") html += `<div class="notice">Eure Antwort: <strong>${esc(counted)}</strong></div>`;
+    } else {
+      html += `<div class="notice">Euer Tisch hat keine Antwort abgegeben.</div>`;
+    }
+    if (res != null) {
+      const est = q.type === "estimate";
+      html += res >= 1 ? `<div class="notice ok">${est ? "🎯 Am nächsten dran!" : "🎉 Richtig!"} +${fmtPts(res)} Punkt</div>`
+        : res > 0 ? `<div class="notice warn">Fast! +${fmtPts(res)} Punkte</div>`
+        : `<div class="notice bad">${est ? "Ein anderer Tisch war näher dran." : "Leider nicht."} 0 Punkte</div>`;
+    }
+    html += estimateListHtml(state, me.table);
+    const sc = state.scores || [];
+    html += top3Html(sc, state.names);
+    const mine = sc.find((x) => x.table === me.table);
+    if (mine && sc.length > 1) {
+      const place = 1 + sc.filter((x) => x.total > mine.total).length;
+      html += `<div class="notice small">🏆 Euer Stand: <strong>${fmtPts(mine.total)} ${mine.total === 1 ? "Punkt" : "Punkte"}</strong> · Platz ${place} von ${sc.length}</div>`;
+    }
+    html += `<p class="muted small center" style="margin-top:14px">${state.batch ? "Gleich kommt die nächste Lösung…" : "Warte auf die nächste Frage…"}</p>`;
+  }
+  v.innerHTML = html;
+  tickTimer(localDeadline, state.timerTotal);
+
+  const inp = $("ansInput");
+  if (inp) {
+    inp.addEventListener("input", () => { pick = inp.value; });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+  }
+  v.querySelectorAll("button[data-opt]").forEach((b) => b.addEventListener("click", () => { pick = b.dataset.opt; render(); }));
+  const sb = $("sendBtn"); if (sb) sb.addEventListener("click", submit);
+  const eb = $("editBtn"); if (eb) eb.addEventListener("click", () => { editing = true; pick = sent.q[q.id]; render(); });
+}
+
+function submit() {
+  const q = state && state.question;
+  if (!q || state.phase !== "question") return;
+  const inp = $("ansInput");
+  const val = q.type === "choice" ? pick : (inp ? inp.value.trim() : "");
+  if (val == null || val === "") { if (inp) inp.focus(); return; }
+  sent.q[q.id] = val; save(SENT_KEY, sent);
+  conn.publish(TOPIC.answer, { qid: q.id, table: me.table, name: me.name || "", answer: val, ts: Date.now(), device: DEVICE });
+  editing = false; pick = null;
+  render();
+}
+
+// Start – QR-Code am Tisch: index.html?tisch=3
+const qrTable = Number(new URLSearchParams(location.search).get("tisch"));
+if (qrTable >= 1 && qrTable <= CFG.tables) {
+  history.replaceState(null, "", location.pathname); // Parameter aus der Adresse nehmen
+  if (me.table === qrTable) showGame();
+  else {
+    pickTable = qrTable;
+    $("teamName").value = "";
+    showSetup(qrTable);
+  }
+} else if (me.table) showGame(); else { $("scanHint").hidden = false; }
+</script>
+</body>
+</html>

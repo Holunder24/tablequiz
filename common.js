@@ -165,3 +165,57 @@ function isCorrect(q, given) {
     return aWords.every((x) => gWords.some((y) => wordMatch(y, x)));
   });
 }
+
+// Zahl aus einer Eingabe lesen: "25.570" = 25570, "12,9" = 12,9, "ca. 1.300 Leute" = 1300
+function parseNum(a) {
+  let s = String(a == null ? "" : a).replace(/\s/g, "");
+  const m = s.match(/-?\d[\d.,]*/);
+  if (!m) return NaN;
+  s = m[0].replace(/[.,]$/, "");
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(,\d{3})+$/.test(s) && !/\./.test(s)) s = s.replace(/,/g, "");
+  else s = s.replace(",", ".");
+  return parseFloat(s);
+}
+
+// ===== Timer, Schätzungen, Top 3 (gemeinsam für Handys und Beamer) =====
+// Countdown: localDeadline ist die Endzeit auf DIESEM Gerät (aus der Restzeit berechnet, damit falsch gehende Uhren egal sind)
+function syncDeadline(prev, data, prevQid) {
+  if (data.phase !== "question" || data.timerLeft == null || !data.question) return null;
+  const nd = Date.now() + data.timerLeft;
+  if (!prev || prevQid !== data.question.id || Math.abs(nd - prev) > 1500) return nd;
+  return prev;
+}
+function timerBoxHtml() {
+  return `<div class="timer" id="timerBox" hidden><div class="timer-bar"><span id="timerFill"></span></div><div class="timer-txt" id="timerTxt"></div></div>`;
+}
+function tickTimer(deadline, total) {
+  const box = document.getElementById("timerBox");
+  if (!box) return;
+  if (!deadline) { box.hidden = true; return; }
+  box.hidden = false;
+  const left = Math.max(0, deadline - Date.now());
+  const sec = Math.ceil(left / 1000);
+  const fill = document.getElementById("timerFill");
+  if (fill) fill.style.width = (total ? Math.min(100, (left / total) * 100) : 0) + "%";
+  box.classList.toggle("urgent", sec <= 10);
+  document.getElementById("timerTxt").textContent = sec > 0 ? `⏱️ noch ${sec} Sek.` : "⏰ Zeit ist um!";
+}
+const fmtNum = (n) => Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+function estimateListHtml(state, myTable, limit) {
+  if (!state.question || state.question.type !== "estimate" || state.answerNum == null || !state.given) return "";
+  const target = state.answerNum;
+  const rows = Object.entries(state.given).map(([t, a]) => {
+    const v = parseNum(a);
+    return { t: Number(t), a, v, d: isNaN(v) ? Infinity : Math.abs(v - target) };
+  }).sort((x, y) => x.d - y.d);
+  if (!rows.length) return "";
+  const res = state.results || {};
+  const shown = limit ? rows.slice(0, limit) : rows;
+  return `<div class="estlist"><div class="estlist-h">🎯 ${limit && rows.length > limit ? `Die ${limit} besten Schätzungen` : "Alle Schätzungen"}</div>` + shown.map((r, i) =>
+    `<div class="estrow ${res[r.t] > 0 ? "win" : ""} ${r.t === myTable ? "me" : ""}"><span>${i + 1}.</span><span>${esc(tableLabel(r.t, state.names))}</span><span><b>${esc(r.a)}</b>${isFinite(r.d) ? ` <small>(${r.d === 0 ? "genau richtig!" : fmtNum(r.d) + " daneben"})</small>` : ""}</span></div>`).join("") + `</div>`;
+}
+function top3Html(scores, names) {
+  if (!scores || !scores.length) return "";
+  return `<div class="top3"><div class="estlist-h">🏆 Top 3</div>${rankRows(scores.slice(0, 3), names)}</div>`;
+}

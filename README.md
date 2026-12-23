@@ -32,3 +32,16 @@ Pro Tisch lässt sich jederzeit 0 / ½ / 1 Punkt setzen.
 Die Live-Synchronisierung läuft über einen öffentlichen MQTT-Server (`broker.emqx.io`) mit einem zufälligen Raum-Namen.
 Der Spielstand wird im Browser des Quizmasters gespeichert, deshalb geht beim Neuladen der Seite nichts verloren.
 Hinweis: Das Repo ist öffentlich, d. h. wer `questions.js` im Browser direkt aufruft, könnte die Lösungen sehen.
+
+## Familien-Version (Ordner `familie/`)
+Eigenes Quiz mit eigenem Raum, gleiche Technik.
+- Quizmaster: https://holunder24.github.io/tablequiz/familie/host.html
+- Tische: QR-Karten aus https://holunder24.github.io/tablequiz/familie/qr.html
+- Beamer: https://holunder24.github.io/tablequiz/familie/screen.html
+- Fragen: `familie/questions.js`, Einstellungen: `familie/config.js`
+- Nach Änderungen an den Hauptseiten: `python3 scripts/build-familie.py`
+
+## Neu
+- Timer pro Frage (Quizmaster wählt 30–120 Sek. oder aus; +30 Sek.; schließt automatisch)
+- Schätzfragen: alle Tipps sortiert nach Abstand bei der Auflösung
+- Top 3 nach jeder Frage auf Handys und Beamer

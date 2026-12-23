@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e2a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202612082014">
+<link rel="stylesheet" href="style.css?v=202612232308">
 </head>
 <body>
 <div class="wrap">
@@ -44,9 +44,9 @@
   </section>
 </div>
 
-<script src="vendor/mqtt.min.js?v=202612082014"></script>
-<script src="config.js?v=202612082014"></script>
-<script src="common.js?v=202612082014"></script>
+<script src="vendor/mqtt.min.js?v=202612232308"></script>
+<script src="config.js?v=202612232308"></script>
+<script src="common.js?v=202612232308"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 document.title = CFG.title;
@@ -67,6 +67,8 @@ const DEVICE = (() => {
   return d;
 })();
 let lastClaim = 0;
+let localDeadline = null, lastQid = null;
+setInterval(() => tickTimer(localDeadline, state && state.timerTotal), 250);
 const isViewer = () => !!(state && state.owners && me.table && state.owners[me.table] && state.owners[me.table] !== DEVICE);
 
 // ---------- Verbindung ----------
@@ -83,6 +85,8 @@ const conn = connectQuiz({
     if (state && data.gameId !== state.gameId) { pick = null; editing = false; }
     if (sent.gameId !== data.gameId) { sent = { gameId: data.gameId, q: {} }; save(SENT_KEY, sent); }
     if (state && state.question && data.question && state.question.id !== data.question.id) { pick = null; editing = false; }
+    localDeadline = syncDeadline(localDeadline, data, lastQid);
+    lastQid = data.question ? data.question.id : null;
     state = data;
     // Tisch hat (noch) kein Antwort-Handy -> dieses Handy meldet sich
     if (me.table && !$("game").hidden && data.owners && !data.owners[me.table] && Date.now() - lastClaim > 3000) { lastClaim = Date.now(); sendJoin(); }
@@ -163,6 +167,7 @@ function renderQuestion(v) {
   const showForm = open && !viewer && (myAnswer == null || editing);
   let html = `<div class="qmeta"><span class="tag">${esc(state.roundTitle)} · Frage ${q.n} von ${state.qCount}</span></div>`;
   html += `<div class="question">${esc(q.text)}</div>`;
+  if (open) html += timerBoxHtml();
 
   if (q.type === "choice") {
     const sel = showForm ? pick : myAnswer;
@@ -216,7 +221,9 @@ function renderQuestion(v) {
         : res > 0 ? `<div class="notice warn">Fast! +${fmtPts(res)} Punkte</div>`
         : `<div class="notice bad">${est ? "Ein anderer Tisch war näher dran." : "Leider nicht."} 0 Punkte</div>`;
     }
+    html += estimateListHtml(state, me.table);
     const sc = state.scores || [];
+    html += top3Html(sc, state.names);
     const mine = sc.find((x) => x.table === me.table);
     if (mine && sc.length > 1) {
       const place = 1 + sc.filter((x) => x.total > mine.total).length;
@@ -225,6 +232,7 @@ function renderQuestion(v) {
     html += `<p class="muted small center" style="margin-top:14px">${state.batch ? "Gleich kommt die nächste Lösung…" : "Warte auf die nächste Frage…"}</p>`;
   }
   v.innerHTML = html;
+  tickTimer(localDeadline, state.timerTotal);
 
   const inp = $("ansInput");
   if (inp) {

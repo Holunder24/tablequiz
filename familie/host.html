@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizmaster</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612232308">
+</head>
+<body>
+<div class="wrap wide">
+  <header class="top">
+    <h1><span class="star">★</span> Quizmaster · <span id="title"></span></h1>
+    <span class="row" style="gap:8px"><span class="status nodot" id="qver" style="background:rgba(227,180,72,.25)"></span><span class="status" id="status">verbinde…</span></span>
+  </header>
+
+  <section id="gate" class="card" style="max-width:420px;margin:40px auto" hidden>
+    <h2>Quizmaster-Zugang</h2>
+    <input type="password" id="pin" placeholder="PIN" inputmode="numeric" autocomplete="off">
+    <p></p>
+    <button class="block" id="pinBtn">Öffnen</button>
+    <p class="notice bad" id="pinErr" hidden>Falsche PIN.</p>
+  </section>
+
+  <div id="app" class="host-grid" hidden>
+    <div>
+      <section class="card" id="control"></section>
+      <section class="card">
+        <div class="row" style="margin-bottom:8px">
+          <h2 style="margin:0">Antworten der Tische</h2>
+          <span class="spacer"></span>
+          <span class="pill" id="ansCount"></span>
+        </div>
+        <div id="answers"></div>
+      </section>
+    </div>
+    <div>
+      <section class="card">
+        <h2>Punktestand</h2>
+        <div id="scores"></div>
+      </section>
+      <section class="card">
+        <h2>Antwort-Handys</h2>
+        <p class="muted small" style="margin-top:-6px">Pro Tisch antwortet nur das Handy, das zuerst gescannt hat. Akku leer oder Handy gewechselt? „freigeben“ – dann übernimmt das nächste Handy am Tisch.</p>
+        <div id="owners"></div>
+      </section>
+      <section class="card links">
+        <h2>Links</h2>
+        <label class="lbl small" style="margin-top:0">Für die Tische (Handys)</label>
+        <div class="row"><input type="text" id="playerUrl" readonly style="flex:1"><button class="secondary" data-copy="playerUrl">Kopieren</button></div>
+        <label class="lbl small">Beamer / Fernseher</label>
+        <div class="row"><input type="text" id="screenUrl" readonly style="flex:1"><button class="secondary" data-copy="screenUrl">Öffnen</button></div>
+        <p></p>
+        <button class="secondary block" onclick="window.open('qr.html','_blank')">🖨️ QR-Codes für die Tische drucken</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <div style="display:grid;gap:8px;margin-bottom:8px">
+          <button class="secondary block" id="reportBtn">📋 Auswertung & Log anzeigen</button>
+          <div class="row"><button class="secondary" id="csvBtn" style="flex:1">⬇️ Antworten (Excel/CSV)</button><button class="secondary" id="jsonBtn" style="flex:1">⬇️ Log (JSON)</button></div>
+          <button class="secondary block" id="prevBtn" hidden>📋 Auswertung des vorherigen Spiels</button>
+        </div>
+        <button class="secondary block" id="resetBtn">🔄 Neues Spiel starten (alles zurücksetzen)</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/mqtt.min.js?v=202612232308"></script>
+<script src="config.js?v=202612232308"></script>
+<script src="questions.js?v=202612232308"></script>
+<script src="../common.js?v=202612232308"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const ROUNDS = window.QUIZ_ROUNDS;
+const HOST_KEY = "tq_host_" + CFG.room;
+document.title = "Quizmaster · " + CFG.title;
+$("title").textContent = CFG.title;
+$("qver").textContent = "Fragen-Stand: " + (window.QUIZ_VERSION || "alt – bitte neu laden!");
+$("playerUrl").value = baseUrl();
+$("screenUrl").value = baseUrl() + "screen.html";
+
+function fresh() {
+  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, timer: 60, deadline: null, owners: {}, names: {}, joined: [], answers: {}, points: {} };
+}
+let G = load(HOST_KEY, null) || fresh();
+if (G.batch === undefined) G.batch = false;
+if (!G.owners) G.owners = {};
+if (G.timer === undefined) G.timer = 60;
+if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
+const unplayed = () => ROUNDS.map((_, r) => r).filter((r) => !G.order.includes(r));
+const roundNo = (r = G.round) => G.order.indexOf(r) + 1;
+let conn = null;
+
+// ---------- PIN ----------
+function unlock() {
+  try { sessionStorage.setItem("tq_pin_ok", "1"); } catch (e) {}
+  $("gate").hidden = true; $("app").hidden = false;
+  start();
+}
+$("pinBtn").addEventListener("click", () => {
+  if ($("pin").value.trim() === String(CFG.hostPin)) unlock(); else $("pinErr").hidden = false;
+});
+$("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pinBtn").click(); });
+
+// ---------- Helfer ----------
+const cur = () => ROUNDS[G.round] && ROUNDS[G.round].questions[G.qi];
+const qid = (r = G.round, i = G.qi) => `r${r}q${i}`;
+const answerText = (q) => q.display || String(q.answer);
+const persist = () => save(HOST_KEY, G);
+const ARCHIVE_KEY = "tq_host_archive_" + CFG.room;
+function logEv(type, info) {
+  if (!G.log) G.log = [];
+  G.log.push(Object.assign({ t: Date.now(), type }, info || {}));
+  if (G.log.length > 5000) G.log.splice(0, G.log.length - 5000);
+}
+
+function autoScore() {
+  const q = cur(); const id = qid();
+  setTimeout(() => { logEv("Auto-Bewertung", { frage: id, punkte: Object.assign({}, G.points[id] || {}) }); persist(); }, 0);
+  const ans = G.answers[id] || {};
+  G.points[id] = G.points[id] || {};
+  const P = G.points[id];
+  if (q.type === "estimate") {
+    const target = Number(q.answer);
+    let best = Infinity;
+    const diffs = {};
+    for (const t in ans) {
+      const n = parseNum(ans[t].answer);
+      if (!isNaN(n)) { diffs[t] = Math.abs(n - target); best = Math.min(best, diffs[t]); }
+    }
+    for (const t in ans) if (P[t] == null) P[t] = diffs[t] === best ? 1 : 0;
+  } else {
+    for (const t in ans) if (P[t] == null) P[t] = isCorrect(q, ans[t].answer) ? 1 : 0;
+  }
+}
+
+function participants() {
+  const set = new Set(G.joined.map(Number));
+  for (const id in G.answers) for (const t in G.answers[id]) set.add(Number(t));
+  return [...set].sort((a, b) => a - b);
+}
+
+function computeScores() {
+  return participants().map((t) => {
+    const perRound = G.order.map((r) => ROUNDS[r].questions.reduce((s, _, i) => s + ((G.points[qid(r, i)] || {})[t] || 0), 0));
+    return { table: t, perRound, total: perRound.reduce((a, b) => a + b, 0) };
+  }).sort((a, b) => b.total - a.total || a.table - b.table);
+}
+
+// ---------- Senden ----------
+function publishState() {
+  const R = ROUNDS[G.round];
+  const q = cur();
+  const s = {
+    gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length, batch: !!G.batch,
+    roundTitle: R && roundNo() ? `Runde ${roundNo()} – ${R.title}` : "", qCount: R ? R.questions.length : 0,
+    tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title, owners: G.owners,
+    seq: (G.seq = (G.seq || 0) + 1)
+  };
+  if (["question", "closed", "reveal"].includes(G.phase) && q) {
+    s.question = { id: qid(), n: G.qi + 1, text: q.q, type: q.type, options: q.type === "choice" ? q.options : undefined };
+    const ans = G.answers[qid()] || {};
+    s.received = Object.keys(ans).map(Number);
+    if (G.phase === "question" && G.deadline) { s.timerLeft = Math.max(0, G.deadline - Date.now()); s.timerTotal = (G.deadlineTotal || G.timer * 1000); }
+    if (G.phase === "reveal") {
+      s.answer = answerText(q);
+      if (q.type === "estimate") s.answerNum = Number(q.answer);
+      s.results = G.points[qid()] || {};
+      s.given = Object.fromEntries(Object.entries(ans).map(([t, a]) => [t, a.answer]));
+    }
+  }
+  if (["scores", "end", "reveal"].includes(G.phase)) s.scores = computeScores();
+  if (conn) conn.publish(TOPIC.state, s, { retain: true });
+  persist();
+}
+
+// ---------- Ablauf ----------
+function startTimer(sec) {
+  const q = cur();
+  const s = sec != null ? sec : (q && q.time != null ? q.time : G.timer);
+  G.deadline = s ? Date.now() + s * 1000 : null;
+  G.deadlineTotal = s ? s * 1000 : null;
+}
+function step() {
+  const R = ROUNDS[G.round];
+  const prevPhase = G.phase, prevQ = G.qi;
+  switch (G.phase) {
+    case "intro": G.phase = "question"; break;
+    case "question": autoScore(); G.phase = G.batch ? "closed" : "reveal"; break;
+    case "closed":
+      if (!G.batch) G.phase = "reveal";
+      else if (G.qi < R.questions.length - 1) { G.qi++; G.phase = "question"; }
+      else { G.qi = 0; G.phase = "reveal"; } // Auflösung der ganzen Runde
+      break;
+    case "reveal":
+      if (G.qi < R.questions.length - 1) { G.qi++; G.phase = G.batch ? "reveal" : "question"; }
+      else G.phase = unplayed().length ? "scores" : "end";
+      break;
+  }
+  if (G.phase === "question" && (prevPhase !== "question" || prevQ !== G.qi)) startTimer();
+  if (G.phase !== "question") { G.deadline = null; G.deadlineTotal = null; }
+  logEv("Ablauf", { phase: G.phase, runde: roundNo(), frage: G.qi + 1 });
+  publishState(); renderAll();
+}
+
+function startRound(r) {
+  G.round = r; G.qi = 0;
+  if (!G.order.includes(r)) G.order.push(r);
+  G.phase = "intro";
+  logEv("Runde gestartet", { runde: roundNo(), titel: ROUNDS[r].title });
+  publishState(); renderAll();
+}
+function endQuiz() { G.phase = "end"; logEv("Quiz beendet"); publishState(); renderAll(); }
+
+function primaryLabel() {
+  const R = ROUNDS[G.round];
+  switch (G.phase) {
+    case "lobby": return null;
+    case "intro": return "▶ Frage 1 zeigen";
+    case "question": return G.batch ? "⏹ Antworten schließen" : "💡 Schließen & Lösung zeigen";
+    case "closed":
+      if (!G.batch) return "💡 Lösung zeigen";
+      return G.qi < R.questions.length - 1 ? `▶ Nächste Frage (${G.qi + 2}/${R.questions.length})` : "💡 Auflösung der Runde starten";
+    case "reveal":
+      if (G.qi < R.questions.length - 1) return G.batch ? `💡 Nächste Lösung (${G.qi + 2}/${R.questions.length})` : `▶ Nächste Frage (${G.qi + 2}/${R.questions.length})`;
+      return unplayed().length ? "📊 Runde beenden – Zwischenstand zeigen" : "🏆 Endstand zeigen";
+    case "scores": return null;
+    case "end": return null;
+  }
+}
+
+// ---------- Render ----------
+function renderAll() { renderControl(); renderAnswers(); renderScores(); }
+
+function renderControl() {
+  const R = ROUNDS[G.round]; const q = cur();
+  const phaseText = { lobby: "Warteraum", intro: "Rundenstart", question: "Frage läuft – Tische antworten", closed: "Antworten geschlossen", reveal: "Lösung wird gezeigt", scores: "Zwischenstand wird gezeigt", end: "Quiz beendet" }[G.phase];
+  let html = `<div class="qmeta"><span class="pill ${G.phase === "question" ? "live" : ""}">${phaseText}</span>${G.phase !== "lobby" ? `<span class="pill">Runde ${roundNo()} · ${esc(R.title)}</span>` : ""}`;
+  if (["question", "closed", "reveal"].includes(G.phase)) html += `<span class="pill">Frage ${G.qi + 1}/${R.questions.length}</span>`;
+  html += `</div>`;
+
+  if (["question", "closed", "reveal"].includes(G.phase)) {
+    html += `<div class="question">${esc(q.q)}</div>`;
+    if (q.type === "choice") html += `<ol class="small" type="A" style="margin:0 0 6px;padding-left:22px">${q.options.map((o) => `<li ${o === q.answer ? 'style="font-weight:700;color:var(--green)"' : ""}>${esc(o)}</li>`).join("")}</ol>`;
+    html += `<div class="solution">Lösung: <strong>${esc(answerText(q))}</strong>${q.type === "estimate" ? ' <span class="muted">(Schätzfrage – nächster Wert bekommt 1 Punkt)</span>' : ""}</div>`;
+    if (q.info) html += `<div class="notice ${G.phase === "reveal" ? "ok" : ""} small" style="margin-top:10px">🎙️ <strong>Zum Vorlesen${G.phase === "reveal" ? "" : " bei der Auflösung"}:</strong> ${esc(q.info)}</div>`;
+  } else if (G.phase === "lobby") {
+    html += `<p>Die Tische können jetzt beitreten: <strong>${G.joined.length}</strong> von ${CFG.tables} verbunden.</p><p class="muted small">Die Tische scannen die QR-Karten auf ihren Tischen. Oben rechts siehst du den Fragen-Stand – er sollte „${esc(window.QUIZ_VERSION || "")}“ zeigen.</p>`;
+  } else if (G.phase === "intro") {
+    html += `<div class="question">${esc(R.title)}</div><p class="muted">${R.questions.length} Fragen</p>`;
+  } else if (G.phase === "scores") {
+    html += `<p>Zwischenstand nach Runde ${roundNo()} wird auf allen Geräten angezeigt.</p><p><strong>Wie geht's weiter?</strong></p>`;
+  } else if (G.phase === "end") {
+    html += `<p>Der Endstand wird angezeigt. 🎉</p>`;
+  }
+
+  // Fortschritt
+  html += `<div class="progress">` + G.order.map((r) => ROUNDS[r].questions.map((_, i) => {
+    const done = r !== G.round || i < G.qi || (i === G.qi && ["reveal", "scores", "end"].includes(G.phase));
+    const isCur = r === G.round && i === G.qi && ["question", "closed"].includes(G.phase);
+    return `<span class="${isCur ? "cur" : done ? "done" : ""}"></span>`;
+  }).join("") + `<span style="background:none;width:8px"></span>`).join("") + `</div>`;
+
+  if (G.phase === "question") {
+    html += `<div class="row" style="margin-top:12px;gap:8px"><span class="pill" id="hostTimer" style="font-size:.95rem">${G.deadline ? "⏱️ …" : "⏱️ kein Timer"}</span>`
+      + `<button class="secondary small" id="timerPlus" style="padding:6px 10px">+30 Sek.</button>`
+      + (G.deadline ? `<button class="secondary small" id="timerStop" style="padding:6px 10px">⏸ Timer aus</button>` : "") + `</div>`;
+  }
+  const label = primaryLabel();
+  html += `<p></p><div class="row">`;
+  if (label) html += `<button class="big" id="nextBtn" style="flex:1">${label}</button>`;
+  if (G.phase === "closed") html += `<button class="secondary" id="reopenBtn">↩ Wieder öffnen</button>`;
+  html += `</div>`;
+  if (G.phase === "lobby" || G.phase === "scores") {
+    html += `<label class="row small" style="margin:6px 0 4px">⏱️ Timer pro Frage: <select id="timerSel" style="font:inherit;padding:6px;border-radius:8px">${[0, 30, 45, 60, 90, 120].map((v) => `<option value="${v}" ${G.timer === v ? "selected" : ""}>${v ? v + " Sek." : "aus"}</option>`).join("")}</select> <span class="muted">(läuft ab, dann schließt die Frage automatisch)</span></label>`;
+    html += `<label class="row small" style="margin:6px 0 12px;cursor:pointer"><input type="checkbox" id="batchBox" ${G.batch ? "checked" : ""} style="width:20px;height:20px"> Lösungen erst am Ende der Runde auflösen (sonst nach jeder Frage)</label>`;
+    html += `<div style="display:grid;gap:10px">` + unplayed().map((r) =>
+      `<button class="big" data-round="${r}">▶ ${G.phase === "lobby" ? "Starten mit" : `Runde ${G.order.length + 1}:`} ${esc(ROUNDS[r].title)}</button>`).join("") +
+      (G.phase === "scores" ? `<button class="secondary big" id="endBtn">🏆 Hier beenden – Endstand zeigen</button>` : "") + `</div>`;
+  }
+  $("control").innerHTML = html;
+  const nb = $("nextBtn"); if (nb) nb.addEventListener("click", step);
+  $("control").querySelectorAll("[data-round]").forEach((b) => b.addEventListener("click", () => startRound(Number(b.dataset.round))));
+  const bb = $("batchBox"); if (bb) bb.addEventListener("change", () => { G.batch = bb.checked; publishState(); });
+  const eb = $("endBtn"); if (eb) eb.addEventListener("click", () => { if (confirm("Quiz beenden und Endstand zeigen?")) endQuiz(); });
+  const rb = $("reopenBtn"); if (rb) rb.addEventListener("click", () => { G.phase = "question"; if (G.timer) startTimer(30); publishState(); renderAll(); });
+  const tp = $("timerPlus"); if (tp) tp.addEventListener("click", () => { G.deadline = Math.max(G.deadline || Date.now(), Date.now()) + 30000; G.deadlineTotal = Math.max(G.deadline - Date.now(), G.deadlineTotal || 0); logEv("Timer +30 Sek."); publishState(); renderAll(); });
+  const ts = $("timerStop"); if (ts) ts.addEventListener("click", () => { G.deadline = null; G.deadlineTotal = null; logEv("Timer gestoppt"); publishState(); renderAll(); });
+  const tsel = $("timerSel"); if (tsel) tsel.addEventListener("change", () => { G.timer = Number(tsel.value); persist(); });
+}
+
+function renderAnswers() {
+  const box = $("answers");
+  if (!["question", "closed", "reveal"].includes(G.phase)) {
+    const names = participants().map((t) => `<li>${esc(tableLabel(t, G.names))}</li>`).join("");
+    box.innerHTML = names ? `<p class="muted small">Verbundene Tische:</p><ul>${names}</ul>` : `<p class="muted">Noch keine Tische verbunden.</p>`;
+    $("ansCount").textContent = `${participants().length} Tische`;
+    return;
+  }
+  const id = qid(); const ans = G.answers[id] || {}; const P = G.points[id] || {};
+  const tables = [...new Set(participants().concat(Object.keys(ans).map(Number)))].sort((a, b) => a - b);
+  $("ansCount").textContent = `${Object.keys(ans).length} / ${tables.length} geantwortet`;
+  if (!tables.length) { box.innerHTML = `<p class="muted">Noch keine Tische verbunden.</p>`; return; }
+  const canScore = G.phase !== "question";
+  const ptsBtns = (tablesAttr, p) => `<span class="pts-btns">${[[0, "0", "v0"], [0.5, "½", "vh"], [1, "1", "v1"]].map(([v, l, c]) => `<button data-ts="${tablesAttr}" data-v="${v}" class="${c} ${p === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
+  if (canScore) {
+    // Gleiche Antworten zusammenfassen -> nur einmal bewerten
+    const groups = {};
+    for (const t of tables) {
+      const a = ans[t]; if (!a) continue;
+      const key = norm(a.answer) || a.answer;
+      (groups[key] = groups[key] || { text: a.answer, tables: [] }).tables.push(t);
+    }
+    const list = Object.values(groups).sort((x, y) => y.tables.length - x.tables.length);
+    const missing = tables.filter((t) => !ans[t]);
+    box.innerHTML = `<table class="ans-table"><thead><tr><th>Antwort</th><th>Tische</th><th style="text-align:right">Punkte</th></tr></thead><tbody>` +
+      list.map((g) => {
+        const vals = [...new Set(g.tables.map((t) => P[t]))];
+        const p = vals.length === 1 ? vals[0] : null;
+        return `<tr><td class="ans">${esc(g.text)}${g.tables.length > 1 ? ` <span class="pill">${g.tables.length}×</span>` : ""}</td><td class="small">${g.tables.map((t) => esc(tableLabel(t, G.names))).join("<br>")}</td><td style="text-align:right">${ptsBtns(g.tables.join(","), p)}</td></tr>`;
+      }).join("") +
+      (missing.length ? `<tr class="empty"><td>— keine Antwort</td><td class="small">${missing.map((t) => esc(tableLabel(t, G.names))).join("<br>")}</td><td></td></tr>` : "") +
+      `</tbody></table><p class="muted small">Gleiche Antworten sind zusammengefasst – ein Klick bewertet alle Tische mit dieser Antwort.</p>`;
+    box.querySelectorAll(".pts-btns button").forEach((b) => b.addEventListener("click", () => {
+      G.points[id] = G.points[id] || {};
+      b.dataset.ts.split(",").forEach((t) => { G.points[id][t] = Number(b.dataset.v); });
+      logEv("Punkte geändert", { frage: id, tische: b.dataset.ts, punkte: Number(b.dataset.v) });
+      publishState(); renderAll();
+    }));
+    return;
+  }
+  box.innerHTML = `<table class="ans-table"><thead><tr><th>Tisch</th><th>Antwort</th><th style="text-align:right">${canScore ? "Punkte" : ""}</th></tr></thead><tbody>` +
+    tables.map((t) => {
+      const a = ans[t];
+      const p = P[t];
+      const btns = canScore ? `<span class="pts-btns">${[[0, "0", "v0"], [0.5, "½", "vh"], [1, "1", "v1"]].map(([v, l, c]) => `<button data-t="${t}" data-v="${v}" class="${c} ${p === v ? "on" : ""}">${l}</button>`).join("")}</span>` : (a ? "✓" : "");
+      return `<tr class="${a ? "" : "empty"}"><td>${esc(tableLabel(t, G.names))}</td><td class="ans">${a ? esc(a.answer) : "—"}</td><td style="text-align:right">${btns}</td></tr>`;
+    }).join("") + `</tbody></table>` +
+    (G.phase === "question" ? `<p class="muted small">Punkte werden beim Schließen automatisch vorgeschlagen – du kannst sie danach anpassen.</p>` : "");
+  box.querySelectorAll(".pts-btns button").forEach((b) => b.addEventListener("click", () => {
+    G.points[id] = G.points[id] || {};
+    G.points[id][b.dataset.t] = Number(b.dataset.v);
+    publishState(); renderAll();
+  }));
+}
+
+function renderScores() {
+  $("scores").innerHTML = rankRows(computeScores(), G.names);
+  const ts = participants();
+  $("owners").innerHTML = ts.length
+    ? `<table class="ans-table">` + ts.map((t) => `<tr><td>${esc(tableLabel(t, G.names))}</td><td class="small muted">${G.owners[t] ? "✍️ Antwort-Handy steht" : "– noch keins"}</td><td style="text-align:right">${G.owners[t] ? `<button class="secondary small" data-free="${t}" style="padding:6px 10px">freigeben</button>` : ""}</td></tr>`).join("") + `</table>`
+    : `<p class="muted small">Noch keine Tische verbunden.</p>`;
+  $("owners").querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
+    const t = b.dataset.free;
+    if (!confirm(`Antwort-Handy von Tisch ${t} freigeben? Das nächste Handy an diesem Tisch übernimmt.`)) return;
+    delete G.owners[t]; logEv("Antwort-Handy freigegeben", { tisch: Number(t) }); publishState(); renderAll();
+  }));
+}
+
+// ---------- Links / Reset ----------
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
+  const inp = $(b.dataset.copy);
+  if (b.dataset.copy === "screenUrl") { window.open(inp.value, "_blank"); return; }
+  inp.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(() => { b.textContent = "Kopiert ✓"; setTimeout(() => b.textContent = "Kopieren", 1500); }).catch(() => document.execCommand && document.execCommand("copy"));
+}));
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Wirklich alles zurücksetzen? Alle Antworten und Punkte gehen verloren.")) return;
+  try { const arch = load(ARCHIVE_KEY, []); arch.unshift(G); save(ARCHIVE_KEY, arch.slice(0, 3)); } catch (e) {}
+  G = fresh(); logEv("Neues Spiel gestartet"); logEv("Verbindung Quizmaster", { status: $("status").textContent }); publishState(); renderAll();
+});
+
+// ---------- Auswertung & Log ----------
+const typeName = { text: "Eintippen", estimate: "Schätzen", choice: "Auswahl" };
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString("de-DE");
+function tablesOf(g) {
+  const set = new Set((g.joined || []).map(Number));
+  for (const id in g.answers || {}) for (const t in g.answers[id]) set.add(Number(t));
+  return [...set].sort((a, b) => a - b);
+}
+function rowsOf(g) {
+  const rows = [];
+  const order = (g.order && g.order.length) ? g.order : [];
+  order.forEach((r, ri) => ROUNDS[r].questions.forEach((q, i) => {
+    const id = `r${r}q${i}`, ans = (g.answers || {})[id] || {}, pts = (g.points || {})[id] || {};
+    tablesOf(g).forEach((t) => rows.push({ runde: ri + 1, rundenTitel: ROUNDS[r].title, nr: i + 1, frage: q.q, typ: typeName[q.type], loesung: q.display || String(q.answer),
+      tisch: t, team: (g.names || {})[t] || "", antwort: ans[t] ? ans[t].answer : "", punkte: pts[t] != null ? pts[t] : "", gespielt: id in (g.answers || {}) || id in (g.points || {}) }));
+  }));
+  return rows;
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function buildReport(g) {
+  const tables = tablesOf(g), label = (t) => esc(tableLabel(t, g.names || {}));
+  const order = (g.order && g.order.length) ? g.order : [];
+  const totals = tables.map((t) => ({ t, sum: order.reduce((s, r) => s + ROUNDS[r].questions.reduce((x, _, i) => x + (((g.points || {})[`r${r}q${i}`] || {})[t] || 0), 0), 0) }))
+    .sort((a, b) => b.sum - a.sum);
+  let h = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auswertung Tablequiz</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1f2a26;background:#fff}h1{margin:0 0 4px}h2{background:#0e2a22;color:#fff;padding:6px 10px;border-radius:6px;margin-top:28px}
+.q{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0}.q h3{margin:0 0 4px;font-size:1rem}.sol{color:#1d5a37;font-weight:700}.muted{color:#777;font-size:.85rem}
+table{border-collapse:collapse;width:100%;margin-top:6px}td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left;font-size:.9rem;vertical-align:top}th{color:#777;font-size:.75rem;text-transform:uppercase}
+.p1{color:#1d5a37;font-weight:700}.p0{color:#b3262f}.ph{color:#a07400;font-weight:700}.none{color:#bbb}.ev td{font-size:.8rem}.ign{background:#fff3f3}</style></head><body>
+<h1>📋 Auswertung: ${esc(CFG.title)}</h1><p class="muted">Spiel-ID ${esc(g.gameId)} · erstellt ${new Date().toLocaleString("de-DE")} · ${tables.length} Tische · Runden gespielt: ${order.length}</p>
+<h2>Endstand</h2><table><tr><th>Platz</th><th>Tisch</th><th>Punkte</th></tr>${totals.map((x, i) => `<tr><td>${i + 1}.</td><td>${label(x.t)}</td><td><b>${fmtPts(x.sum)}</b></td></tr>`).join("")}</table>`;
+  order.forEach((r, ri) => {
+    h += `<h2>Runde ${ri + 1} – ${esc(ROUNDS[r].title)}</h2>`;
+    ROUNDS[r].questions.forEach((q, i) => {
+      const id = `r${r}q${i}`, ans = (g.answers || {})[id] || {}, pts = (g.points || {})[id] || {};
+      const played = id in (g.answers || {}) || id in (g.points || {});
+      h += `<div class="q"><h3>${i + 1}. ${esc(q.q)} <span class="muted">(${typeName[q.type]})</span></h3><div>Lösung: <span class="sol">${esc(q.display || q.answer)}</span></div>`;
+      if (!played) { h += `<p class="muted">Nicht gespielt oder keine Antworten.</p></div>`; return; }
+      h += `<table><tr><th>Tisch</th><th>Antwort</th><th>Punkte</th><th>Zeit</th></tr>` + tables.map((t) => {
+        const a = ans[t], p = pts[t];
+        const cls = p == null ? "none" : p >= 1 ? "p1" : p > 0 ? "ph" : "p0";
+        return `<tr><td>${label(t)}</td><td>${a ? esc(a.answer) : '<span class="none">– keine –</span>'}</td><td class="${cls}">${p == null ? "–" : fmtPts(p)}</td><td class="muted">${a && a.ts ? fmtTime(a.ts) : ""}</td></tr>`;
+      }).join("") + `</table></div>`;
+    });
+  });
+  const log = g.log || [];
+  h += `<h2>Log (${log.length} Einträge)</h2>`;
+  h += log.length ? `<table class="ev"><tr><th>Zeit</th><th>Ereignis</th><th>Details</th></tr>${log.map((e) => {
+    const { t, type, ...rest } = e;
+    return `<tr class="${/Ignoriert/.test(type) ? "ign" : ""}"><td>${fmtTime(t)}</td><td>${esc(type)}</td><td>${esc(Object.entries(rest).map(([k, v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v)).join(" · "))}</td></tr>`;
+  }).join("")}</table>` : `<p class="muted">Für dieses Spiel gibt es noch kein Log (Log-Funktion kam erst nach dem Start dazu). Die Antworten oben sind trotzdem vollständig.</p>`;
+  return h + `</body></html>`;
+}
+function openReport(g) {
+  const html = buildReport(g);
+  const w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
+  if (!w) download(`auswertung-${g.gameId}.html`, html, "text/html");
+}
+$("reportBtn").addEventListener("click", () => openReport(G));
+$("csvBtn").addEventListener("click", () => {
+  const cols = ["runde", "rundenTitel", "nr", "frage", "typ", "loesung", "tisch", "team", "antwort", "punkte"];
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = "\ufeff" + cols.join(";") + "\n" + rowsOf(G).filter((r) => r.gespielt).map((r) => cols.map((c) => q(r[c])).join(";")).join("\n");
+  download(`tablequiz-antworten-${G.gameId}.csv`, csv, "text/csv;charset=utf-8");
+});
+$("jsonBtn").addEventListener("click", () => download(`tablequiz-log-${G.gameId}.json`, JSON.stringify(G, null, 2), "application/json"));
+const prevGames = load(ARCHIVE_KEY, []);
+if (prevGames.length) { $("prevBtn").hidden = false; $("prevBtn").addEventListener("click", () => openReport(load(ARCHIVE_KEY, [])[0])); }
+
+// ---------- Start ----------
+let ok = false; try { ok = sessionStorage.getItem("tq_pin_ok") === "1"; } catch (e) {}
+setTimeout(() => { if (ok) unlock(); else { $("gate").hidden = false; $("pin").focus(); } }, 0);
+
+let lastNet = "";
+setInterval(() => {
+  if (G.phase === "question" && G.deadline) {
+    const left = G.deadline - Date.now();
+    const el = $("hostTimer");
+    if (el) { const sec = Math.max(0, Math.ceil(left / 1000)); el.textContent = `⏱️ noch ${sec} Sek.`; el.style.background = sec <= 10 ? "var(--red)" : ""; el.style.color = sec <= 10 ? "#fff" : ""; }
+    if (left <= 0) { logEv("Zeit abgelaufen – automatisch geschlossen", { frage: qid() }); step(); }
+  }
+}, 250);
+function start() {
+  renderAll();
+  conn = connectQuiz({
+    subscribe: [TOPIC.answer, TOPIC.join, TOPIC.hello],
+    onStatus: (s, on, total) => {
+      setStatusDot($("status"), s, on, total);
+      const key = s + on;
+      if (key !== lastNet) { lastNet = key; logEv("Verbindung Quizmaster", { status: s, server: `${on}/${total}` }); }
+    },
+    onConnect: () => publishState(),
+    onMessage: (topic, d) => {
+      if (topic === TOPIC.hello) { publishState(); return; }
+      const t = Number(d.table);
+      if (!t || t < 1 || t > CFG.tables) return;
+      let changed = false;
+      if (!G.joined.includes(t)) { G.joined.push(t); changed = true; logEv("Tisch verbunden", { tisch: t }); }
+      // Antwort-Handy: das erste Gerät pro Tisch. Andere Geräte schauen nur zu.
+      const dev = String(d.device || "");
+      if (dev && !G.owners[t]) { G.owners[t] = dev; changed = true; logEv("Antwort-Handy festgelegt", { tisch: t, geraet: dev }); }
+      const isOwner = !dev || G.owners[t] === dev;
+      if (!isOwner) {
+        G.viewers = G.viewers || {};
+        if (topic === TOPIC.answer) logEv("Ignoriert: Antwort vom Zuschauer-Handy", { tisch: t, geraet: dev, frage: d.qid, antwort: String(d.answer).slice(0, 120) });
+        else if (!G.viewers[dev]) { G.viewers[dev] = t; logEv("Zuschauer-Handy", { tisch: t, geraet: dev }); }
+        persist();
+        if (changed) { publishState(); renderAll(); } return;
+      }
+      const name = String(d.name || "").slice(0, 30).trim();
+      if (name && !G.names[t]) { G.names[t] = name; changed = true; } // erster Teamname bleibt
+      if (topic === TOPIC.answer) {
+        if (G.phase !== "question" || d.qid !== qid()) {
+          logEv("Ignoriert: Antwort zu spät", { tisch: t, frage: d.qid, antwort: String(d.answer).slice(0, 120), aktuelle_phase: G.phase });
+          persist();
+          if (changed) { publishState(); renderAll(); } return;
+        }
+        G.answers[d.qid] = G.answers[d.qid] || {};
+        logEv(G.answers[d.qid][t] ? "Antwort geändert" : "Antwort", { tisch: t, frage: d.qid, antwort: String(d.answer).slice(0, 120) });
+        G.answers[d.qid][t] = { answer: String(d.answer).slice(0, 120), ts: d.ts };
+        changed = true;
+      }
+      if (changed) { publishState(); renderAll(); }
+    }
+  });
+}
+</script>
+</body>
+</html>
