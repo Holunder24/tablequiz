@@ -159,7 +159,9 @@ function isCorrect(q, given) {
     if (g === a) return true;
     // zusammen oder getrennt geschrieben ("Baller Kalle" = "Ballerkalle")
     const gj = g.replace(/ /g, ""), aj = a.replace(/ /g, "");
-    if (gj === aj || lev(gj, aj) <= typoTol(aj)) return true;
+    // Tippfehler-Toleranz nur, wenn keine kurzen Teile wie "V" oder "II" entscheiden
+    const hasShort = a.split(" ").some((w) => w.length <= 2);
+    if (gj === aj || (!hasShort && lev(gj, aj) <= typoTol(aj))) return true;
     const aWords = a.split(" ").filter((w) => !STOPWORDS.has(w));
     if (!aWords.length) return false;
     return aWords.every((x) => gWords.some((y) => wordMatch(y, x)));

@@ -9,7 +9,7 @@
 // Punkte kannst du als Quizmaster für jede Antwort noch per Klick anpassen (0 / ½ / 1).
 
 // Stand der Fragen (wird auf der Quizmaster-Seite angezeigt)
-window.QUIZ_VERSION = "23.12. – Timer window.QUIZ_VERSION = "8.12. – 20:30 Uhr"; Top 3";
+window.QUIZ_VERSION = "24.12. – mit Timer und Top 3";
 
 window.QUIZ_ROUNDS = [
   {

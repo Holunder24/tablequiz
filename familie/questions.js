@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – 24.12. 0:20";
+window.QUIZ_VERSION = "Familie – 24.12. 0:40";
 
 window.QUIZ_ROUNDS = [
   {
@@ -174,10 +174,24 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "estimate",
+        q: "Schätzfrage: Wie viele Punks kamen 1995 zu den heftigsten Chaostagen nach Hannover?",
+        answer: 2000,
+        display: "rund 2.000 Punks",
+        info: "Rund 2.000 Punks aus ganz Deutschland – es waren die schwersten Krawalle der Chaostage, vor allem in der Nordstadt."
+      },
+      {
+        type: "estimate",
         q: "Schätzfrage: Hannover gilt als grünste Großstadt Deutschlands. Wie viele Quadratmeter öffentlich zugängliches Grün hat jede Einwohnerin und jeder Einwohner rechnerisch?",
         answer: 107,
         display: "rund 107 m² pro Person",
         info: "Rund 107 m² pro Kopf – mit Parks, Wald, Kleingärten und Friedhöfen. Gemessen am Grün pro Einwohner ist Hannover seit Jahren die grünste der 50 größten Städte Deutschlands."
+      },
+      {
+        type: "text",
+        q: "Bei einer bestimmten Art von Gärten hat Hannover den höchsten Flächenanteil aller deutschen Großstädte. Welche?",
+        answer: "Kleingärten",
+        accept: ["kleingarten", "schrebergärten", "schrebergarten", "laubenkolonien", "parzellen", "kleingartenanlagen"],
+        info: "Hannover hat den höchsten Anteil an Kleingartenflächen aller deutschen Großstädte – Schrebergarten-Hauptstadt sozusagen!"
       },
       {
         type: "text",
@@ -207,6 +221,73 @@ window.QUIZ_ROUNDS = [
         info: "Benannt nach Caroline Herschel (Astronomin), Charlotte Buff (Goethes Vorbild für „Lotte“) und Kurfürstin Sophie. Bei der Aufstellung 1974 gab es heftigen Protest – heute sind sie Hannovers liebstes Fotomotiv."
       }
     ]
+  },
+  {
+    title: "Adel, Köpfe & Klassiker",
+    questions: [
+      {
+        type: "text",
+        q: "Das Welfenschloss (heute Uni) wurde ab 1857 für einen König gebaut – der aber nie eingezogen ist. Für welchen?",
+        answer: "Georg V.",
+        accept: ["georg v", "georg der fünfte", "georg 5", "könig georg v", "georg fünf", "george v"],
+        info: "König Georg V. von Hannover ließ es 1857–1866 bauen. 1866 wurde Hannover von Preußen annektiert – der König musste gehen und zog nie ein. Seit 1879 ist dort die Universität."
+      },
+      {
+        type: "estimate",
+        q: "Schätzfrage: 1714 wurde Hannovers Kurfürst als Georg I. König von Großbritannien. Wie viele Jahre lang regierten Hannovers Herrscher danach beide Länder gleichzeitig?",
+        answer: 123,
+        display: "123 Jahre (1714–1837)",
+        info: "Die Personalunion dauerte von 1714 bis 1837 – fünf Könige regierten zugleich Großbritannien und Hannover. Erst mit Queen Victoria war Schluss, weil in Hannover keine Frau den Thron erben durfte."
+      },
+      {
+        type: "text",
+        q: "Der in Hannover geborene Wilhelm Herschel entdeckte 1781 einen Planeten. Welchen?",
+        answer: "Uranus",
+        accept: ["den uranus"],
+        info: "Herschel war eigentlich Musiker! Am 13. März 1781 entdeckte er mit einem selbst gebauten Teleskop den Uranus – den ersten neuen Planeten seit der Antike. Seine Schwester Caroline ist übrigens die Namensgeberin einer der Nanas."
+      },
+      {
+        type: "text",
+        q: "Der Hannoveraner Emil Berliner erfand das Grammophon – und den passenden Tonträger gleich dazu. Welchen?",
+        answer: "Schallplatte",
+        accept: ["platte", "vinyl", "vinylplatte", "schellackplatte", "plattenspieler"],
+        info: "Emil Berliner erfand Grammophon und Schallplatte und gründete mit seinem Bruder 1898 in Hannover die Deutsche Grammophon. Kurios: Seine erste Platte hatte 12 cm Durchmesser – genau wie später die CD."
+      },
+      {
+        type: "text",
+        q: "Mit welchem Song gewann die Hannoveranerin Lena 2010 den Eurovision Song Contest?",
+        answer: "Satellite",
+        accept: ["satelite", "satellit", "sattelite"],
+        info: "Lena war erst 19 und hatte kurz vorher an der IGS Roderbruch in Hannover Abitur gemacht. Es war der erste deutsche ESC-Sieg seit Nicole 1982."
+      },
+      {
+        type: "estimate",
+        q: "Schätzfrage: Das Neue Rathaus steht auf sumpfigem Boden – auf „Stelzen“ aus Buchenholz. Auf wie vielen Buchenpfählen?",
+        answer: 6026,
+        display: "6.026 Buchenpfähle",
+        info: "Ein ganzer Wald im Untergrund: 6.026 Buchenpfähle tragen das Neue Rathaus."
+      },
+      {
+        type: "text",
+        q: "Der Aufzug in der Rathauskuppel fährt schräg (17 Grad). In welchem berühmten Bauwerk gibt es laut Stadt den einzigen vergleichbaren Aufzug?",
+        answer: "Eiffelturm",
+        accept: ["eiffel", "paris", "im eiffelturm", "eifelturm"],
+        info: "Der Bogenaufzug folgt der Krümmung der Kuppel – so etwas gibt es sonst nur im Eiffelturm."
+      },
+      {
+        type: "text",
+        q: "Kaiser Wilhelm II. fragte nach den Kosten des Rathauses. Stadtdirektor Tramm soll geantwortet haben: „Zehn Millionen Mark, und alles ___ bezahlt, Majestät.“ Welches Wort fehlt?",
+        answer: "bar",
+        accept: ["in bar", "bar bezahlt", "alles bar"],
+        info: "Hannoverscher Stolz in einem Satz – ob er wirklich so fiel, ist nicht belegt, erzählt wird er trotzdem gern."
+      },
+      {
+        type: "estimate",
+        q: "Schätzfrage: Wie lang ist der Rote Faden auf dem Pflaster der Innenstadt – in Kilometern?",
+        answer: 4.2,
+        display: "4,2 km (36 Sehenswürdigkeiten)",
+        info: "4,2 Kilometer, 36 Sehenswürdigkeiten – und jedes Jahr im März streicht das Tiefbauamt ihn mit knapp 70 Litern Farbe neu."
+      }
+    ]
   }
-
 ];
