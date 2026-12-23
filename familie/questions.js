@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – 24.12. 0:30";
+window.QUIZ_VERSION = "Familie – 24.12. 0:20";
 
 window.QUIZ_ROUNDS = [
   {
@@ -160,10 +160,10 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "text",
-        q: "Am Hauptbahnhof verabreden sich Hannoveraner mit dem Satz: „Wir treffen uns unterm ___.“ Welches Wort fehlt?",
-        answer: "Schwanz",
-        accept: ["pferdeschwanz", "unterm schwanz"],
-        info: "„Unterm Schwanz“ ist das Reiterdenkmal von König Ernst August vor dem Hauptbahnhof (seit 1861). Der Schwanz des Pferdes zeigt Richtung Bahnhofseingang – ganz jugendfrei!"
+        q: "Auf dem heutigen Sprengel-Gelände in der Nordstadt wurde früher etwas Süßes hergestellt. Was?",
+        answer: "Schokolade",
+        accept: ["schoki", "schokoladen", "kakao", "pralinen", "schokolade und pralinen"],
+        info: "Hier stand die Schokoladenfabrik Sprengel („Die echte Sprengel“). Heute deutet nichts mehr darauf hin – die Familie Sprengel stiftete aber das weltberühmte Sprengel Museum."
       },
       {
         type: "text",
