@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – 24.12.";
+window.QUIZ_VERSION = "Familie – 23.12. 24 Uhr";
 
 window.QUIZ_ROUNDS = [
   {
@@ -145,6 +145,66 @@ window.QUIZ_ROUNDS = [
         q: "Schätzfrage: Wie viele Zähne hat ein Leibniz-Butterkeks?",
         answer: 52,
         info: "Genau 52 Zähne – nachzählen ausdrücklich erlaubt!"
+      }
+    ]
+  },
+  {
+    title: "Hannover kreuz & quer: Nordstadt, Glocksee & Co.",
+    questions: [
+      {
+        type: "estimate",
+        q: "Schätzfrage: Hannover ist berühmt für seine vielen Kioske. Wie viele zählte eine Studie der Uni Hannover 2013 im Stadtgebiet?",
+        answer: 341,
+        display: "341 Kioske",
+        info: "341 Kioske – umgerechnet auf die Fläche ein bundesweiter Spitzenwert. Besucher aus anderen Regionen wundern sich oft über die vielen „Kleinläden um die Ecke“."
+      },
+      {
+        type: "text",
+        q: "Wie nennen die Lindener das gesellige Treffen mit Kiosk-Getränk auf der Limmerstraße?",
+        answer: "Limmern",
+        accept: ["limmer", "limmern gehen", "zum limmern"],
+        info: "Beim „Limmern“ trifft man sich bei schönem Wetter auf der Limmerstraße zum Klönen, Essen und Trinken – Hannovers Kiosk-Kultur in Reinform."
+      },
+      {
+        type: "text",
+        q: "In der Nordstadt sagt jeder „E-Damm“. Wie heißt die Straße richtig?",
+        answer: "Engelbosteler Damm",
+        accept: ["engelbosteler", "engelbostler damm", "engelbosteldamm"],
+        info: "Der Engelbosteler Damm ist die Hauptschlagader der Nordstadt – mit Cafés, Läden und bunten Fassaden."
+      },
+      {
+        type: "text",
+        q: "Das Welfenschloss in der Nordstadt wurde nie als Schloss genutzt. Was ist seit 1879 darin untergebracht?",
+        answer: "Universität",
+        accept: ["uni", "leibniz universität", "leibniz uni", "hochschule", "technische hochschule", "uni hannover"],
+        info: "König Georg V. ließ es 1857–1866 bauen, ist aber nie eingezogen. Seit 1879 sitzt dort die Universität – heute die Leibniz Universität."
+      },
+      {
+        type: "text",
+        q: "Die Glockseeschule in Hannover ist bekannt dafür, dass es dort etwas nicht gibt, was an anderen Schulen für viel Stress sorgt. Was?",
+        answer: "Noten",
+        accept: ["keine noten", "zensuren", "schulnoten", "zeugnisnoten", "zeugnisse"],
+        info: "Die Glockseeschule ist eine staatliche Schule mit besonderem Profil: kleine, altersgemischte Gruppen – und keine Noten."
+      },
+      {
+        type: "estimate",
+        q: "Schätzfrage: In welchem Jahr wurde das Jugendzentrum Glocksee gegründet?",
+        answer: 1972,
+        info: "1972 – damit ist die Glocksee eines der ältesten selbstverwalteten Jugendzentren Deutschlands. Älter ist nur das UJZ Kornstraße – in der Nordstadt!"
+      },
+      {
+        type: "estimate",
+        q: "Schätzfrage: Wie viele Hektar ist Hannovers Stadtwald Eilenriede groß? (Tipp: Ein Fußballfeld ist etwa 1 Hektar.)",
+        answer: 640,
+        display: "rund 640 Hektar",
+        info: "Rund 640 Hektar – fast doppelt so groß wie der Central Park in New York!"
+      },
+      {
+        type: "text",
+        q: "Welche weltberühmte Rockband aus Hannover landete 1990 mit „Wind of Change“ einen Welthit?",
+        answer: "Scorpions",
+        accept: ["die scorpions", "scorpion", "skorpions"],
+        info: "Die Scorpions aus Hannover – „Wind of Change“ wurde zur Hymne der Wendezeit."
       }
     ]
   },
