@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – 23.12. 24 Uhr";
+window.QUIZ_VERSION = "Familie – 24.12. 0:30";
 
 window.QUIZ_ROUNDS = [
   {
@@ -160,24 +160,24 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "text",
-        q: "Wie nennen die Lindener das gesellige Treffen mit Kiosk-Getränk auf der Limmerstraße?",
-        answer: "Limmern",
-        accept: ["limmer", "limmern gehen", "zum limmern"],
-        info: "Beim „Limmern“ trifft man sich bei schönem Wetter auf der Limmerstraße zum Klönen, Essen und Trinken – Hannovers Kiosk-Kultur in Reinform."
+        q: "Am Hauptbahnhof verabreden sich Hannoveraner mit dem Satz: „Wir treffen uns unterm ___.“ Welches Wort fehlt?",
+        answer: "Schwanz",
+        accept: ["pferdeschwanz", "unterm schwanz"],
+        info: "„Unterm Schwanz“ ist das Reiterdenkmal von König Ernst August vor dem Hauptbahnhof (seit 1861). Der Schwanz des Pferdes zeigt Richtung Bahnhofseingang – ganz jugendfrei!"
       },
       {
         type: "text",
-        q: "In der Nordstadt sagt jeder „E-Damm“. Wie heißt die Straße richtig?",
-        answer: "Engelbosteler Damm",
-        accept: ["engelbosteler", "engelbostler damm", "engelbosteldamm"],
-        info: "Der Engelbosteler Damm ist die Hauptschlagader der Nordstadt – mit Cafés, Läden und bunten Fassaden."
+        q: "Wie hießen die berüchtigten Punk-Treffen, zu denen ab 1983 Punks aus ganz Deutschland nach Hannover kamen?",
+        answer: "Chaostage",
+        accept: ["chaos tage", "chaos-tage", "chaostag"],
+        info: "Die Chaostage begannen als Protest gegen eine geplante Polizei-Kartei für Punks. 1995 kamen rund 2.000 Punks – in der Nordstadt kam es zu heftigen Straßenschlachten."
       },
       {
-        type: "text",
-        q: "Das Welfenschloss in der Nordstadt wurde nie als Schloss genutzt. Was ist seit 1879 darin untergebracht?",
-        answer: "Universität",
-        accept: ["uni", "leibniz universität", "leibniz uni", "hochschule", "technische hochschule", "uni hannover"],
-        info: "König Georg V. ließ es 1857–1866 bauen, ist aber nie eingezogen. Seit 1879 sitzt dort die Universität – heute die Leibniz Universität."
+        type: "estimate",
+        q: "Schätzfrage: Hannover gilt als grünste Großstadt Deutschlands. Wie viele Quadratmeter öffentlich zugängliches Grün hat jede Einwohnerin und jeder Einwohner rechnerisch?",
+        answer: 107,
+        display: "rund 107 m² pro Person",
+        info: "Rund 107 m² pro Kopf – mit Parks, Wald, Kleingärten und Friedhöfen. Gemessen am Grün pro Einwohner ist Hannover seit Jahren die grünste der 50 größten Städte Deutschlands."
       },
       {
         type: "text",
@@ -201,68 +201,12 @@ window.QUIZ_ROUNDS = [
       },
       {
         type: "text",
-        q: "Welche weltberühmte Rockband aus Hannover landete 1990 mit „Wind of Change“ einen Welthit?",
-        answer: "Scorpions",
-        accept: ["die scorpions", "scorpion", "skorpions"],
-        info: "Die Scorpions aus Hannover – „Wind of Change“ wurde zur Hymne der Wendezeit."
-      }
-    ]
-  },
-  {
-    title: "Weihnachten in Film & Musik",
-    questions: [
-      {
-        type: "text",
-        q: "Welche Band sang 1984 „Last Christmas“?",
-        answer: "Wham!",
-        accept: ["wham", "george michael"],
-        info: "Wham! mit George Michael und Andrew Ridgeley – seit 1984 jedes Jahr wieder im Radio."
-      },
-      {
-        type: "estimate",
-        q: "Schätzfrage: In welchem Jahr erschien Mariah Careys „All I Want for Christmas Is You“?",
-        answer: 1994,
-        info: "1994 – und seitdem klettert der Song jedes Jahr im Dezember wieder in die Charts."
-      },
-      {
-        type: "text",
-        q: "„Kevin – Allein zu Haus“: In welche Stadt fliegt die Familie – ohne Kevin?",
-        answer: "Paris",
-        info: "Die Familie fliegt nach Paris, Kevin bleibt allein in Chicago zurück – und verteidigt das Haus gegen zwei Einbrecher."
-      },
-      {
-        type: "text",
-        q: "Wie heißt der Hund des Grinch?",
-        answer: "Max",
-        info: "Max muss sich als Rentier verkleiden und den Schlitten ziehen – der eigentliche Held des Films."
-      },
-      {
-        type: "text",
-        q: "„Drei Haselnüsse für Aschenbrödel“: Was steckt in der dritten Haselnuss?",
-        answer: "Brautkleid",
-        accept: ["hochzeitskleid", "ein brautkleid", "kleid für die hochzeit"],
-        info: "Erst ein Jagdgewand, dann ein Ballkleid – und in der dritten Nuss das Brautkleid."
-      },
-      {
-        type: "text",
-        q: "Wie heißt das Rentier mit der roten Nase?",
-        answer: "Rudolph",
-        accept: ["rudolf", "rudi"],
-        info: "Rudolph mit der leuchtenden Nase führt bei Nebel den Schlitten des Weihnachtsmanns an."
-      },
-      {
-        type: "text",
-        q: "„Schöne Bescherung“ (1989): Wie heißt die chaotische Familie mit den 25.000 Lichtern am Haus?",
-        answer: "Griswold",
-        accept: ["griswolds", "familie griswold", "die griswolds"],
-        info: "Clark Griswold will das perfekte Familien-Weihnachten – und legt mit seiner Lichterkette das halbe Stromnetz lahm."
-      },
-      {
-        type: "estimate",
-        q: "Schätzfrage: Aus welchem Jahr stammt die bekannte Verfilmung „Der kleine Lord“ mit Alec Guinness?",
-        answer: 1980,
-        info: "1980 – und in vielen Familien läuft er bis heute jedes Jahr an Weihnachten."
+        q: "Die drei bunten Nanas von Niki de Saint Phalle am Leibnizufer heißen Sophie, Charlotte und …?",
+        answer: "Caroline",
+        accept: ["karoline", "carolin", "karolin"],
+        info: "Benannt nach Caroline Herschel (Astronomin), Charlotte Buff (Goethes Vorbild für „Lotte“) und Kurfürstin Sophie. Bei der Aufstellung 1974 gab es heftigen Protest – heute sind sie Hannovers liebstes Fotomotiv."
       }
     ]
   }
+
 ];
