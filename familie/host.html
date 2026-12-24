@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=2412-3min">
+<link rel="stylesheet" href="../style.css?v=2412-10s">
 </head>
 <body>
 <div class="wrap wide">
@@ -66,10 +66,10 @@
   </div>
 </div>
 
-<script src="../vendor/mqtt.min.js?v=2412-3min"></script>
-<script src="config.js?v=2412-3min"></script>
-<script src="questions.js?v=2412-3min"></script>
-<script src="../common.js?v=2412-3min"></script>
+<script src="../vendor/mqtt.min.js?v=2412-10s"></script>
+<script src="config.js?v=2412-10s"></script>
+<script src="questions.js?v=2412-10s"></script>
+<script src="../common.js?v=2412-10s"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -264,6 +264,7 @@ function renderControl() {
 
   if (G.phase === "question") {
     html += `<div class="row" style="margin-top:12px;gap:8px"><span class="pill" id="hostTimer" style="font-size:.95rem">${G.deadline ? "⏱️ …" : "⏱️ kein Timer"}</span>`
+      + `<button class="small" id="timer10" style="padding:6px 10px">⏳ Noch 10 Sek.</button> `
       + `<button class="secondary small" id="timerPlus" style="padding:6px 10px">+30 Sek.</button>`
       + (G.deadline ? `<button class="secondary small" id="timerStop" style="padding:6px 10px">⏸ Timer aus</button>` : "") + `</div>`;
   }
@@ -285,6 +286,7 @@ function renderControl() {
   const bb = $("batchBox"); if (bb) bb.addEventListener("change", () => { G.batch = bb.checked; publishState(); });
   const eb = $("endBtn"); if (eb) eb.addEventListener("click", () => { if (confirm("Quiz beenden und Endstand zeigen?")) endQuiz(); });
   const rb = $("reopenBtn"); if (rb) rb.addEventListener("click", () => { G.phase = "question"; if (G.timer) startTimer(30); publishState(); renderAll(); });
+  const t10 = $("timer10"); if (t10) t10.addEventListener("click", () => { G.deadline = Date.now() + 10000; G.deadlineTotal = 10000; logEv("Timer auf 10 Sek."); publishState(); renderAll(); });
   const tp = $("timerPlus"); if (tp) tp.addEventListener("click", () => { G.deadline = Math.max(G.deadline || Date.now(), Date.now()) + 30000; G.deadlineTotal = Math.max(G.deadline - Date.now(), G.deadlineTotal || 0); logEv("Timer +30 Sek."); publishState(); renderAll(); });
   const ts = $("timerStop"); if (ts) ts.addEventListener("click", () => { G.deadline = null; G.deadlineTotal = null; logEv("Timer gestoppt"); publishState(); renderAll(); });
   const tsel = $("timerSel"); if (tsel) tsel.addEventListener("change", () => { G.timer = Number(tsel.value); persist(); });
