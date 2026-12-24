@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – mit Kinder- & Bibi-Runde";
+window.QUIZ_VERSION = "Familie – Bibi, Star Wars, Pokémon";
 
 window.QUIZ_ROUNDS = [
   {
@@ -305,18 +305,46 @@ window.QUIZ_ROUNDS = [
     ]
   },
   {
-    title: "Bibi Blocksberg – Hex hex! 🧹",
+    title: "Bibi Blocksberg für Profis 🧹",
     questions: [
-      { type: "text", q: "Wie heißt Bibis Hexenbesen?", answer: "Kartoffelbrei", accept: ["kartoffelbrei", "kartofelbrei", "kartoffel brei"], info: "Ein Besen namens Kartoffelbrei – Bibi fliegt damit durch ganz Neustadt." },
-      { type: "text", q: "Mit welchen zwei Worten endet jeder Hexspruch von Bibi?", answer: "Hex hex!", accept: ["hex hex", "hexhex", "hex-hex"], info: "„Eene meene …“ am Anfang, „Hex hex!“ am Schluss." },
-      { type: "text", q: "Wie heißt Bibis Mama mit Vornamen?", answer: "Barbara", accept: ["barbara", "barbara blocksberg", "babara"], info: "Barbara Blocksberg ist auch eine Hexe – Papa Bernhard dagegen nicht." },
-      { type: "text", q: "Wie heißt die Stadt, in der Bibi wohnt?", answer: "Neustadt", accept: ["neustadt", "neu stadt"], info: "Neustadt mit dem Bürgermeister und seinem Sekretär Pichler." },
-      { type: "text", q: "Welche rasende Reporterin taucht bei Bibi Blocksberg und auch bei Benjamin Blümchen auf?", answer: "Karla Kolumna", accept: ["karla kolumna", "karla", "kolumna", "carla kolumna"], info: "Ihr Lieblingswort: „Sensationell!“" },
-      { type: "text", q: "Wie heißt Bibis Pferd bei „Bibi & Tina“?", answer: "Sabrina", accept: ["sabrina", "sabina"], info: "Sabrina ist die Stute, die Bibi am liebsten reitet." },
-      { type: "text", q: "Und wie heißt Tinas Pferd?", answer: "Amadeus", accept: ["amadeus", "amadäus", "amadeos"], info: "Amadeus – der braune Hengst von Tina." },
-      { type: "text", q: "Wie heißt der Reiterhof, auf dem Tina wohnt?", answer: "Martinshof", accept: ["martinshof", "martins hof", "martinhof"], info: "Den Martinshof führen Tinas Mutter Susanne und ihr Bruder Holger." },
-      { type: "estimate", q: "Schätzfrage: Wie alt ist Bibi Blocksberg?", answer: 13, display: "13 Jahre", info: "In Folge 12 „Bibi hat Geburtstag“ (1983) wird sie 13 – und ist seitdem nicht älter geworden!" },
-      { type: "estimate", q: "Schätzfrage: In welchem Jahr erschien die allererste Bibi-Blocksberg-Hörspielfolge?", answer: 1980, display: "1980", info: "Die erste Folge hieß „Hexen gibt es doch“ – erfunden von Elfie Donnelly." }
+      { type: "text", q: "Wie heißt der Hexenbesen von Bibis Mama Barbara?", answer: "Baldrian", accept: ["baldrian", "baldrain", "baldian"], info: "Baldrian – wie das Beruhigungsmittel. Bibis Besen heißt Kartoffelbrei." },
+      { type: "text", q: "Wie heißt Bibis Papa mit Vornamen?", answer: "Bernhard", accept: ["bernhard", "bernard", "bernd", "bernhardt"], info: "Alle drei Blocksbergs fangen mit B an: Bibi, Barbara, Bernhard. Papa kann als Einziger nicht hexen." },
+      { type: "text", q: "In den allerersten Folgen hat Bibi noch einen kleinen Bruder, der dann einfach verschwindet. Wie heißt er?", answer: "Boris", accept: ["boris"], info: "Boris fährt wegen seines Asthmas zu Verwandten an die Nordsee – und wird danach nie wieder erwähnt." },
+      { type: "text", q: "Wie heißt der Sekretär des Neustädter Bürgermeisters?", answer: "Pichler", accept: ["pichler", "paul pichler", "pichel", "pichla"], info: "„Pichler, schreiben Sie!“ – der arme Pichler muss alles für den Bürgermeister erledigen." },
+      { type: "text", q: "Mit welchen zwei Worten fangen Bibis Hexsprüche an?", answer: "Eene meene", accept: ["eene meene", "ene mene", "ene meene", "eine meine", "eeene meene", "ene mene hex"], info: "„Eene meene …“ am Anfang, „Hex hex!“ am Schluss." },
+      { type: "text", q: "Wie heißt Tinas großer Bruder auf dem Martinshof?", answer: "Holger", accept: ["holger", "holger martin"], info: "Holger ist Reitlehrer auf dem Martinshof und macht die schwere Hofarbeit." },
+      { type: "text", q: "Wie heißt der Butler auf Schloss Falkenstein?", answer: "Dagobert", accept: ["dagobert", "butler dagobert"], info: "Dagobert dient Graf Falko von Falkenstein – und dessen Sohn Alexander." },
+      { type: "text", q: "Wie heißt die Autorin, die sich Bibi Blocksberg ausgedacht hat?", answer: "Elfie Donnelly", accept: ["elfie donnelly", "donnelly", "elfi donnelly", "elfie donelly", "donelly"], info: "Elfie Donnelly hat Bibi 1980 erfunden – und auch Benjamin Blümchen." },
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr erschien die allererste Bibi-Blocksberg-Hörspielfolge?", answer: 1980, display: "1980", info: "Am 4. August 1980 erschien „Hexen gibt es doch“." },
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr kam der erste Bibi-Blocksberg-Kinofilm (mit echten Schauspielern) ins Kino?", answer: 2002, display: "2002", info: "„Bibi Blocksberg“ von Hermine Huntgeburth war 2002 der erfolgreichste deutschsprachige Film des Jahres." }
+    ]
+  },
+  {
+    title: "Star Wars – Möge die Macht mit euch sein ⚔️",
+    questions: [
+      { type: "text", q: "Auf welchem Wüstenplaneten wächst Luke Skywalker bei Onkel und Tante auf?", answer: "Tatooine", accept: ["tatooine", "tatoine", "tattooine", "tatuin", "tatooin"], info: "Der Planet mit den zwei Sonnen." },
+      { type: "text", q: "Wie hieß Darth Vader, bevor er zur dunklen Seite wechselte (Vor- und Nachname)?", answer: "Anakin Skywalker", groups: [["anakin", "annakin", "anakim"]], accept: ["anakin skywalker"], info: "„Ich bin dein Vater.“ – Anakin ist Lukes und Leias Vater." },
+      { type: "text", q: "Auf welchem Sumpfplaneten lebt Yoda im Exil, als Luke ihn findet?", answer: "Dagobah", accept: ["dagobah", "dagoba", "dagobha"], info: "In „Das Imperium schlägt zurück“ trainiert Luke dort bei Yoda." },
+      { type: "text", q: "Welche Farbe hat das Lichtschwert von Mace Windu?", answer: "Lila", accept: ["lila", "violett", "lilla", "purpur", "lilafarben"], info: "Samuel L. Jackson wollte unbedingt ein lilafarbenes Lichtschwert – als einziger." },
+      { type: "text", q: "Welcher Kopfgeldjäger bringt den in Karbonit eingefrorenen Han Solo zu Jabba?", answer: "Boba Fett", accept: ["boba fett", "boba", "bobafett", "boba fet"], info: "Boba Fett – der bekannteste Kopfgeldjäger der Galaxis." },
+      { type: "text", q: "Wie heißt „Baby Yoda“ aus „The Mandalorian“ in Wirklichkeit?", answer: "Grogu", accept: ["grogu", "grogo", "grugu", "grogue"], info: "Lange hieß er nur „das Kind“ – erst in Staffel 2 erfährt man seinen Namen Grogu." },
+      { type: "text", q: "Zu welcher Spezies gehört Chewbacca?", answer: "Wookiee", accept: ["wookiee", "wookie", "wooki", "wuki", "wookies", "wookiees"], info: "Wookiees kommen vom Planeten Kashyyyk – mit drei y." },
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr kam der allererste Star-Wars-Film in die Kinos (USA)?", answer: 1977, display: "1977", info: "„Krieg der Sterne“ startete im Mai 1977 in den USA, in Deutschland im Februar 1978." },
+      { type: "estimate", q: "Schätzfrage: Wie alt wird Yoda?", answer: 900, display: "900 Jahre", info: "„Wenn 900 Jahre alt du wirst, so gut aussehen du nicht wirst.“" }
+    ]
+  },
+  {
+    title: "Pokémon – Schnapp sie dir alle! ⚡",
+    questions: [
+      { type: "text", q: "Welches Pokémon hat die Nummer 1 im Pokédex?", answer: "Bisasam", accept: ["bisasam", "bulbasaur", "bisasm", "bisaasam"], info: "Bisasam ist Nr. 1 – Pikachu erst Nr. 25." },
+      { type: "text", q: "Mit welchem Stein entwickelt sich Pikachu zu Raichu?", answer: "Donnerstein", accept: ["donnerstein", "donner stein", "blitzstein", "thunderstone"], info: "Ash wollte das nie – sein Pikachu lehnt den Donnerstein ab." },
+      { type: "text", q: "Wie heißt Ashs Heimatstadt?", answer: "Alabastia", accept: ["alabastia", "alabasta", "alabastien", "pallet town"], info: "In Alabastia wohnt auch Professor Eich." },
+      { type: "text", q: "Wie heißt Ashs Mutter mit Vornamen?", answer: "Delia", accept: ["delia", "deliah", "delja"], info: "Delia Ketchum – im Haushalt hilft ihr ein Pantimos." },
+      { type: "text", q: "Welches Pokémon gehört fest zu Team Rocket und kann als einziges sprechen?", answer: "Mauzi", accept: ["mauzi", "meowth", "mauzie", "mausi"], info: "Mauzi hat sich das Sprechen selbst beigebracht – aus Liebe zu einer Katze." },
+      { type: "text", q: "Wie heißt die letzte Entwicklung von Glumanda?", answer: "Glurak", accept: ["glurak", "charizard", "gluurak"], info: "Glumanda → Glutexo → Glurak." },
+      { type: "text", q: "Welches riesige Pokémon schläft fast immer und blockiert in den Spielen den Weg?", answer: "Relaxo", accept: ["relaxo", "snorlax", "relaxxo"], info: "Man braucht eine Pokéflöte, um Relaxo aufzuwecken." },
+      { type: "estimate", q: "Schätzfrage: Wie viele verschiedene Pokémon gab es in der allerersten Spielgeneration?", answer: 151, display: "151 Pokémon", info: "151 – Mew ist die Nr. 151 und war ursprünglich ein geheimes Pokémon." },
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr erschienen die ersten Pokémon-Spiele in Japan?", answer: 1996, display: "1996", info: "Pokémon Rot und Grün kamen 1996 in Japan heraus, in Deutschland 1999." }
     ]
   }
 ];
