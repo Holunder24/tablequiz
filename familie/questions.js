@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – 24.12. 0:40";
+window.QUIZ_VERSION = "Familie – mit Kinderrunde";
 
 window.QUIZ_ROUNDS = [
   {
@@ -288,6 +288,20 @@ window.QUIZ_ROUNDS = [
         display: "4,2 km (36 Sehenswürdigkeiten)",
         info: "4,2 Kilometer, 36 Sehenswürdigkeiten – und jedes Jahr im März streicht das Tiefbauamt ihn mit knapp 70 Litern Farbe neu."
       }
+    ]
+  },
+  {
+    title: "Kinderrunde 🎅",
+    questions: [
+      { type: "text", q: "Wie heißt das Rentier mit der roten, leuchtenden Nase?", answer: "Rudolph", accept: ["rudolf", "rudolph", "rudi", "rudolf das rentier"], info: "Rudolph darf vorne fliegen, weil seine Nase im Nebel den Weg leuchtet." },
+      { type: "text", q: "Wie heißt der lustige Schneemann aus dem Film „Die Eiskönigin“?", answer: "Olaf", accept: ["olaf"], info: "Olaf liebt warme Umarmungen – obwohl er ein Schneemann ist!" },
+      { type: "text", q: "Wie heißt der grüne, grummelige Kerl, der den Leuten Weihnachten stehlen wollte?", answer: "Grinch", accept: ["der grinch", "grinsch"], info: "Am Ende wird sein Herz drei Nummern größer." },
+      { type: "text", q: "Was stellen Kinder am Abend vor dem Nikolaustag vor die Tür?", answer: "Stiefel (oder Schuhe)", accept: ["stiefel", "schuhe", "schuh", "nikolausstiefel", "stiefeln", "gummistiefel"], info: "Wer schön geputzte Stiefel hat, bekommt vielleicht mehr hinein …" },
+      { type: "text", q: "Wo wohnt der Weihnachtsmann?", answer: "Am Nordpol", accept: ["nordpol", "lappland", "finnland", "rovaniemi", "arktis"], info: "Viele sagen Nordpol – in Finnland behauptet das Dorf Rovaniemi, er wohne bei ihnen. Beides zählt." },
+      { type: "text", q: "Was steckt man einem Schneemann als Nase ins Gesicht?", answer: "Möhre / Karotte", accept: ["möhre", "moehre", "karotte", "karrote", "möhren", "karotten", "mohrrübe", "rübe", "wurzel"], info: "Kohlestücke für die Augen, Möhre für die Nase – und ein alter Topf als Hut." },
+      { type: "text", q: "Im Wappen von Hannover ist eine kleine grüne Pflanze zu sehen. Welche? (Tipp: Sie soll Glück bringen.)", answer: "Kleeblatt", accept: ["klee", "kleeblatt", "glücksklee", "kleeblat", "kleblatt"], info: "Das Kleeblatt ist seit Jahrhunderten Hannovers Zeichen – man findet es auch auf Gullydeckeln und Pollern." },
+      { type: "estimate", q: "Schätzfrage: Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns – Rudolph mitgezählt?", answer: 9, display: "9 Rentiere (8 + Rudolph)", info: "Rudolph, Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner und Blitzen." },
+      { type: "estimate", q: "Schätzfrage: Wie viele Türchen hat ein ganz normaler Adventskalender?", answer: 24, display: "24 Türchen", info: "Vom 1. bis zum 24. Dezember – heute ist das letzte dran!" }
     ]
   }
 ];
