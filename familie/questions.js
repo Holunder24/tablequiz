@@ -4,7 +4,7 @@
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 // time = eigene Zeit in Sekunden für diese Frage (optional, sonst gilt der Timer auf der Quizmaster-Seite)
 
-window.QUIZ_VERSION = "Familie – mit Kinderrunde";
+window.QUIZ_VERSION = "Familie – mit Kinder- & Bibi-Runde";
 
 window.QUIZ_ROUNDS = [
   {
@@ -302,6 +302,21 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "Im Wappen von Hannover ist eine kleine grüne Pflanze zu sehen. Welche? (Tipp: Sie soll Glück bringen.)", answer: "Kleeblatt", accept: ["klee", "kleeblatt", "glücksklee", "kleeblat", "kleblatt"], info: "Das Kleeblatt ist seit Jahrhunderten Hannovers Zeichen – man findet es auch auf Gullydeckeln und Pollern." },
       { type: "estimate", q: "Schätzfrage: Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns – Rudolph mitgezählt?", answer: 9, display: "9 Rentiere (8 + Rudolph)", info: "Rudolph, Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner und Blitzen." },
       { type: "estimate", q: "Schätzfrage: Wie viele Türchen hat ein ganz normaler Adventskalender?", answer: 24, display: "24 Türchen", info: "Vom 1. bis zum 24. Dezember – heute ist das letzte dran!" }
+    ]
+  },
+  {
+    title: "Bibi Blocksberg – Hex hex! 🧹",
+    questions: [
+      { type: "text", q: "Wie heißt Bibis Hexenbesen?", answer: "Kartoffelbrei", accept: ["kartoffelbrei", "kartofelbrei", "kartoffel brei"], info: "Ein Besen namens Kartoffelbrei – Bibi fliegt damit durch ganz Neustadt." },
+      { type: "text", q: "Mit welchen zwei Worten endet jeder Hexspruch von Bibi?", answer: "Hex hex!", accept: ["hex hex", "hexhex", "hex-hex"], info: "„Eene meene …“ am Anfang, „Hex hex!“ am Schluss." },
+      { type: "text", q: "Wie heißt Bibis Mama mit Vornamen?", answer: "Barbara", accept: ["barbara", "barbara blocksberg", "babara"], info: "Barbara Blocksberg ist auch eine Hexe – Papa Bernhard dagegen nicht." },
+      { type: "text", q: "Wie heißt die Stadt, in der Bibi wohnt?", answer: "Neustadt", accept: ["neustadt", "neu stadt"], info: "Neustadt mit dem Bürgermeister und seinem Sekretär Pichler." },
+      { type: "text", q: "Welche rasende Reporterin taucht bei Bibi Blocksberg und auch bei Benjamin Blümchen auf?", answer: "Karla Kolumna", accept: ["karla kolumna", "karla", "kolumna", "carla kolumna"], info: "Ihr Lieblingswort: „Sensationell!“" },
+      { type: "text", q: "Wie heißt Bibis Pferd bei „Bibi & Tina“?", answer: "Sabrina", accept: ["sabrina", "sabina"], info: "Sabrina ist die Stute, die Bibi am liebsten reitet." },
+      { type: "text", q: "Und wie heißt Tinas Pferd?", answer: "Amadeus", accept: ["amadeus", "amadäus", "amadeos"], info: "Amadeus – der braune Hengst von Tina." },
+      { type: "text", q: "Wie heißt der Reiterhof, auf dem Tina wohnt?", answer: "Martinshof", accept: ["martinshof", "martins hof", "martinhof"], info: "Den Martinshof führen Tinas Mutter Susanne und ihr Bruder Holger." },
+      { type: "estimate", q: "Schätzfrage: Wie alt ist Bibi Blocksberg?", answer: 13, display: "13 Jahre", info: "In Folge 12 „Bibi hat Geburtstag“ (1983) wird sie 13 – und ist seitdem nicht älter geworden!" },
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr erschien die allererste Bibi-Blocksberg-Hörspielfolge?", answer: 1980, display: "1980", info: "Die erste Folge hieß „Hexen gibt es doch“ – erfunden von Elfie Donnelly." }
     ]
   }
 ];
