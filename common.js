@@ -201,7 +201,7 @@ function tickTimer(deadline, total) {
   const fill = document.getElementById("timerFill");
   if (fill) fill.style.width = (total ? Math.min(100, (left / total) * 100) : 0) + "%";
   box.classList.toggle("urgent", sec <= 10);
-  document.getElementById("timerTxt").textContent = sec > 0 ? `⏱️ noch ${sec} Sek.` : "⏰ Zeit ist um!";
+  document.getElementById("timerTxt").textContent = sec > 0 ? (sec >= 60 ? `⏱️ noch ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} Min.` : `⏱️ noch ${sec} Sek.`) : "⏰ Zeit ist um!";
 }
 const fmtNum = (n) => Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 });
 function estimateListHtml(state, myTable, limit) {

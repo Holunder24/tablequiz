@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=2412-lock">
+<link rel="stylesheet" href="../style.css?v=2412-3min">
 </head>
 <body>
 <div class="wrap wide">
@@ -66,10 +66,10 @@
   </div>
 </div>
 
-<script src="../vendor/mqtt.min.js?v=2412-lock"></script>
-<script src="config.js?v=2412-lock"></script>
-<script src="questions.js?v=2412-lock"></script>
-<script src="../common.js?v=2412-lock"></script>
+<script src="../vendor/mqtt.min.js?v=2412-3min"></script>
+<script src="config.js?v=2412-3min"></script>
+<script src="questions.js?v=2412-3min"></script>
+<script src="../common.js?v=2412-3min"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -81,12 +81,12 @@ $("playerUrl").value = baseUrl();
 $("screenUrl").value = baseUrl() + "screen.html";
 
 function fresh() {
-  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, timer: 60, deadline: null, owners: {}, names: {}, joined: [], answers: {}, points: {} };
+  return { gameId: Math.random().toString(36).slice(2, 10), phase: "lobby", round: 0, qi: 0, order: [], batch: false, timer: 180, timerV: 2, deadline: null, owners: {}, names: {}, joined: [], answers: {}, points: {} };
 }
 let G = load(HOST_KEY, null) || fresh();
 if (G.batch === undefined) G.batch = false;
 if (!G.owners) G.owners = {};
-if (G.timer === undefined) G.timer = 60;
+if (G.timer === undefined || !G.timerV) { G.timer = 180; G.timerV = 2; } // neuer Standard: 3 Minuten
 if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
 const unplayed = () => ROUNDS.map((_, r) => r).filter((r) => !G.order.includes(r));
 const roundNo = (r = G.round) => G.order.indexOf(r) + 1;
@@ -273,7 +273,7 @@ function renderControl() {
   if (G.phase === "closed") html += `<button class="secondary" id="reopenBtn">↩ Wieder öffnen</button>`;
   html += `</div>`;
   if (G.phase === "lobby" || G.phase === "scores") {
-    html += `<label class="row small" style="margin:6px 0 4px">⏱️ Timer pro Frage: <select id="timerSel" style="font:inherit;padding:6px;border-radius:8px">${[0, 30, 45, 60, 90, 120].map((v) => `<option value="${v}" ${G.timer === v ? "selected" : ""}>${v ? v + " Sek." : "aus"}</option>`).join("")}</select> <span class="muted">(läuft ab, dann schließt die Frage automatisch)</span></label>`;
+    html += `<label class="row small" style="margin:6px 0 4px">⏱️ Timer pro Frage: <select id="timerSel" style="font:inherit;padding:6px;border-radius:8px">${[0, 60, 90, 120, 150, 180, 240, 300].map((v) => `<option value="${v}" ${G.timer === v ? "selected" : ""}>${v ? (v % 60 ? (v / 60).toFixed(1).replace(".", ",") + " Min." : v / 60 + " Min.") : "aus"}</option>`).join("")}</select> <span class="muted">(läuft ab, dann schließt die Frage automatisch)</span></label>`;
     html += `<label class="row small" style="margin:6px 0 12px;cursor:pointer"><input type="checkbox" id="batchBox" ${G.batch ? "checked" : ""} style="width:20px;height:20px"> Lösungen erst am Ende der Runde auflösen (sonst nach jeder Frage)</label>`;
     html += `<div style="display:grid;gap:10px">` + unplayed().map((r) =>
       `<button class="big" data-round="${r}">▶ ${G.phase === "lobby" ? "Starten mit" : `Runde ${G.order.length + 1}:`} ${esc(ROUNDS[r].title)}</button>`).join("") +
