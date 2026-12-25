@@ -148,10 +148,26 @@ function wordMatch(given, wanted) {
   return tol > 0 && lev(given, wanted) <= tol;
 }
 
+// Keyword-Stuffing: viele Begriffe auf einmal ("Amsel Spatz Rebhuhn Fink") oder Alternativen ("Degen oder Florett")
+// -> kein automatischer Punkt, der Quizmaster entscheidet selbst.
+function isStuffed(q, given) {
+  if (!q || q.type !== "text") return false;
+  const raw = String(given || "").toLowerCase();
+  const g = norm(given); if (!g) return false;
+  const gWords = g.split(" ").filter((w) => !STOPWORDS.has(w));
+  const variants = (q.accept && q.accept.length ? q.accept : [q.answer]).map(norm); // angezeigte Lösung kann lange Erklärungen enthalten
+  let expected = Math.max(1, ...variants.map((a) => a.split(" ").filter((w) => w && !STOPWORDS.has(w)).length));
+  if (q.groups) expected = Math.max(expected, q.groups.length);
+  if (gWords.length > expected + 1) return true;
+  if (raw.split(/\s(?:oder|bzw\.?|or)\s|\/|;/).filter((x) => norm(x)).length >= 2) return true;
+  return false;
+}
 function isCorrect(q, given) {
   const g = norm(given);
   if (!g) return false;
   if (q.type === "choice") return given === q.answer;
+  if (String(given).startsWith("🚫")) return false; // Challenge-Modus: Seite verlassen
+  if (isStuffed(q, given)) return false;
   const gWords = g.split(" ").filter((w) => !STOPWORDS.has(w));
   // groups: aus jeder Gruppe muss mindestens ein Begriff vorkommen (z. B. ein Bier UND ein Schnaps)
   if (q.groups && q.groups.every((grp) => grp.map(norm).some((x) => gWords.some((y) => wordMatch(y, x))))) return true;

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e2a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2512-r4">
+<link rel="stylesheet" href="style.css?v=2512-chal">
 </head>
 <body>
 <div class="wrap">
@@ -44,9 +44,9 @@
   </section>
 </div>
 
-<script src="vendor/mqtt.min.js?v=2512-r4"></script>
-<script src="config.js?v=2512-r4"></script>
-<script src="common.js?v=2512-r4"></script>
+<script src="vendor/mqtt.min.js?v=2512-chal"></script>
+<script src="config.js?v=2512-chal"></script>
+<script src="common.js?v=2512-chal"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 document.title = CFG.title;
@@ -59,6 +59,7 @@ let sent = load(SENT_KEY, { gameId: null, q: {} }); // qid -> antwort
 let state = null;
 let pick = null;     // Auswahl bei Multiple Choice / Text-Entwurf
 let draftTimer = null;
+let hiddenAt = null; // Challenge-Modus: wann die Seite verlassen wurde
 let confirmPending = false; // erster Tipp auf "Abschicken" fragt nach
 let pickTable = me.table;
 // Geräte-Kennung: das erste Handy pro Tisch ist das Antwort-Handy, alle weiteren schauen zu
@@ -73,6 +74,20 @@ setInterval(() => tickTimer(localDeadline, state && state.timerTotal), 250);
 const isViewer = () => !!(state && state.owners && me.table && state.owners[me.table] && state.owners[me.table] !== DEVICE);
 
 // ---------- Verbindung ----------
+// Challenge-Modus: Seite verlassen (länger als 2 Sek.) während einer offenen Frage = raus für diese Frage
+document.addEventListener("visibilitychange", () => {
+  if (!state || !state.challenge || state.phase !== "question" || !state.question || !me || !me.table || isViewer()) { hiddenAt = null; return; }
+  const q = state.question;
+  if (sent.q[q.id] != null || (state.received || []).includes(me.table)) { hiddenAt = null; return; }
+  if (document.hidden) { hiddenAt = { t: Date.now(), qid: q.id }; return; }
+  if (hiddenAt && hiddenAt.qid === q.id && Date.now() - hiddenAt.t > 2000) {
+    const val = "🚫 Seite verlassen";
+    sent.q[q.id] = val; save(SENT_KEY, sent); pick = null; confirmPending = false;
+    conn.publish(TOPIC.answer, { qid: q.id, table: me.table, name: me.name || "", answer: val, left: true, ts: Date.now(), device: DEVICE });
+    render();
+  }
+  hiddenAt = null;
+});
 const conn = connectQuiz({
   subscribe: [TOPIC.state],
   onStatus: (s, on, total) => setStatusDot($("status"), s, on, total),
@@ -173,6 +188,7 @@ function renderQuestion(v) {
   let html = `<div class="qmeta"><span class="tag">${esc(state.roundTitle)} · Frage ${q.n} von ${state.qCount}</span></div>`;
   html += `<div class="question">${esc(q.text)}</div>`;
   if (open) html += timerBoxHtml();
+  if (open && state.challenge && showForm) html += `<div class="notice warn small">🔥 Challenge-Modus: Wer jetzt die Quizseite verlässt (Google, andere App …), ist für diese Frage raus!</div>`;
 
   if (q.type === "choice") {
     const sel = showForm ? pick : myAnswer;
@@ -189,7 +205,9 @@ function renderQuestion(v) {
       <p class="muted small center" style="margin:8px 0 0">${confirmPending ? "Nochmal tippen zum Bestätigen – danach ist die Antwort endgültig." : "Nach dem Absenden kann die Antwort nicht mehr geändert werden."}</p>`;
   }
 
-  if (open && !viewer && !showForm) {
+  if (open && !viewer && !showForm && String(myAnswer || "").startsWith("🚫")) {
+    html += `<div class="notice err">🚫 Ihr habt die Quizseite verlassen – diese Frage zählt für euch nicht.</div>`;
+  } else if (open && !viewer && !showForm) {
     if (myAnswer != null && q.type !== "choice") html += `<div class="notice">Eure Antwort: <strong>${esc(myAnswer)}</strong></div>`;
     if (received) html += `<div class="notice ok">🔒 Beim Quizmaster angekommen – die Antwort ist endgültig.</div>`;
     else html += `<div class="notice warn">Wird gesendet…</div><p></p><button class="secondary block" id="resendBtn">Nochmal senden</button>`;

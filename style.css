@@ -224,3 +224,5 @@ body.screen { color: #fff; }
 .ansrow.win{background:rgba(40,160,90,.15)}
 .ansrow.wrong{opacity:.85}
 .ansrow.me{outline:2px solid var(--gold,#d4a017)}
+.pill.warnpill{background:rgba(220,120,0,.18);color:#b55d00}
+.notice.err{background:rgba(200,40,40,.12);border-color:rgba(200,40,40,.4)}

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=2512-r4">
+<link rel="stylesheet" href="../style.css?v=2512-chal">
 </head>
 <body>
 <div class="wrap wide">
@@ -66,10 +66,10 @@
   </div>
 </div>
 
-<script src="../vendor/mqtt.min.js?v=2512-r4"></script>
-<script src="config.js?v=2512-r4"></script>
-<script src="questions.js?v=2512-r4"></script>
-<script src="../common.js?v=2512-r4"></script>
+<script src="../vendor/mqtt.min.js?v=2512-chal"></script>
+<script src="config.js?v=2512-chal"></script>
+<script src="questions.js?v=2512-chal"></script>
+<script src="../common.js?v=2512-chal"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -85,6 +85,7 @@ function fresh() {
 }
 let G = load(HOST_KEY, null) || fresh();
 if (G.batch === undefined) G.batch = false;
+if (G.challenge === undefined) G.challenge = false;
 if (!G.owners) G.owners = {};
 if (G.timer === undefined || !G.timerV) { G.timer = 180; G.timerV = 2; } // neuer Standard: 3 Minuten
 if (!Array.isArray(G.order)) G.order = G.phase === "lobby" ? [] : ROUNDS.map((_, r) => r).slice(0, G.round + 1);
@@ -153,7 +154,7 @@ function publishState() {
   const R = ROUNDS[G.round];
   const q = cur();
   const s = {
-    gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length, batch: !!G.batch,
+    gameId: G.gameId, phase: G.phase, round: G.round, rounds: ROUNDS.length, batch: !!G.batch, challenge: !!G.challenge,
     roundTitle: R && roundNo() ? `Runde ${roundNo()} – ${R.title}` : "", qCount: R ? R.questions.length : 0,
     tables: CFG.tables, names: G.names, joined: G.joined, title: CFG.title, owners: G.owners,
     seq: (G.seq = (G.seq || 0) + 1)
@@ -275,6 +276,7 @@ function renderControl() {
   html += `</div>`;
   if (G.phase === "lobby" || G.phase === "scores") {
     html += `<label class="row small" style="margin:6px 0 4px">⏱️ Timer pro Frage: <select id="timerSel" style="font:inherit;padding:6px;border-radius:8px">${[0, 60, 90, 120, 150, 180, 240, 300].map((v) => `<option value="${v}" ${G.timer === v ? "selected" : ""}>${v ? (v % 60 ? (v / 60).toFixed(1).replace(".", ",") + " Min." : v / 60 + " Min.") : "aus"}</option>`).join("")}</select> <span class="muted">(läuft ab, dann schließt die Frage automatisch)</span></label>`;
+    html += `<label class="row small" style="margin:6px 0 4px;cursor:pointer"><input type="checkbox" id="challengeBox" ${G.challenge ? "checked" : ""} style="width:20px;height:20px"> 🔥 Challenge-Modus: Wer während einer Frage die Quizseite verlässt (z. B. googeln), ist für diese Frage raus</label>`;
     html += `<label class="row small" style="margin:6px 0 12px;cursor:pointer"><input type="checkbox" id="batchBox" ${G.batch ? "checked" : ""} style="width:20px;height:20px"> Lösungen erst am Ende der Runde auflösen (sonst nach jeder Frage)</label>`;
     html += `<div style="display:grid;gap:10px">` + unplayed().map((r) =>
       `<button class="big" data-round="${r}">▶ ${G.phase === "lobby" ? "Starten mit" : `Runde ${G.order.length + 1}:`} ${esc(ROUNDS[r].title)}</button>`).join("") +
@@ -283,6 +285,7 @@ function renderControl() {
   $("control").innerHTML = html;
   const nb = $("nextBtn"); if (nb) nb.addEventListener("click", step);
   $("control").querySelectorAll("[data-round]").forEach((b) => b.addEventListener("click", () => startRound(Number(b.dataset.round))));
+  const cb = $("challengeBox"); if (cb) cb.addEventListener("change", () => { G.challenge = cb.checked; logEv("Challenge-Modus " + (cb.checked ? "an" : "aus")); publishState(); });
   const bb = $("batchBox"); if (bb) bb.addEventListener("change", () => { G.batch = bb.checked; publishState(); });
   const eb = $("endBtn"); if (eb) eb.addEventListener("click", () => { if (confirm("Quiz beenden und Endstand zeigen?")) endQuiz(); });
   const rb = $("reopenBtn"); if (rb) rb.addEventListener("click", () => { G.phase = "question"; if (G.timer) startTimer(30); publishState(); renderAll(); });
@@ -321,7 +324,8 @@ function renderAnswers() {
       list.map((g) => {
         const vals = [...new Set(g.tables.map((t) => P[t]))];
         const p = vals.length === 1 ? vals[0] : null;
-        return `<tr><td class="ans">${esc(g.text)}${g.tables.length > 1 ? ` <span class="pill">${g.tables.length}×</span>` : ""}</td><td class="small">${g.tables.map((t) => esc(tableLabel(t, G.names))).join("<br>")}</td><td style="text-align:right">${ptsBtns(g.tables.join(","), p)}</td></tr>`;
+        const flag = String(g.text).startsWith("🚫") ? ` <span class="pill warnpill">Seite verlassen</span>` : isStuffed(cur(), g.text) ? ` <span class="pill warnpill" title="Mehrere Begriffe oder Alternativen – kein automatischer Punkt">⚠️ prüfen</span>` : "";
+        return `<tr><td class="ans">${esc(g.text)}${g.tables.length > 1 ? ` <span class="pill">${g.tables.length}×</span>` : ""}${flag}</td><td class="small">${g.tables.map((t) => esc(tableLabel(t, G.names))).join("<br>")}</td><td style="text-align:right">${ptsBtns(g.tables.join(","), p)}</td></tr>`;
       }).join("") +
       (missing.length ? `<tr class="empty"><td>— keine Antwort</td><td class="small">${missing.map((t) => esc(tableLabel(t, G.names))).join("<br>")}</td><td></td></tr>` : "") +
       `</tbody></table><p class="muted small">Gleiche Antworten sind zusammengefasst – ein Klick bewertet alle Tische mit dieser Antwort.</p>`;
