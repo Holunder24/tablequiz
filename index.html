@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e2a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2412-sw">
+<link rel="stylesheet" href="style.css?v=2512-live2">
 </head>
 <body>
 <div class="wrap">
@@ -44,9 +44,9 @@
   </section>
 </div>
 
-<script src="vendor/mqtt.min.js?v=2412-sw"></script>
-<script src="config.js?v=2412-sw"></script>
-<script src="common.js?v=2412-sw"></script>
+<script src="vendor/mqtt.min.js?v=2512-live2"></script>
+<script src="config.js?v=2512-live2"></script>
+<script src="common.js?v=2512-live2"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 document.title = CFG.title;
@@ -58,6 +58,7 @@ let me = load(ME_KEY, { table: null, name: "" });
 let sent = load(SENT_KEY, { gameId: null, q: {} }); // qid -> antwort
 let state = null;
 let pick = null;     // Auswahl bei Multiple Choice / Text-Entwurf
+let draftTimer = null;
 let confirmPending = false; // erster Tipp auf "Abschicken" fragt nach
 let pickTable = me.table;
 // Geräte-Kennung: das erste Handy pro Tisch ist das Antwort-Handy, alle weiteren schauen zu
@@ -221,7 +222,7 @@ function renderQuestion(v) {
         : res > 0 ? `<div class="notice warn">Fast! +${fmtPts(res)} Punkte</div>`
         : `<div class="notice bad">${est ? "Ein anderer Tisch war näher dran." : "Leider nicht."} 0 Punkte</div>`;
     }
-    html += estimateListHtml(state, me.table);
+    html += estimateListHtml(state, me.table) + textAnswersHtml(state, me.table);
     const sc = state.scores || [];
     html += top3Html(sc, state.names);
     const mine = sc.find((x) => x.table === me.table);
@@ -236,7 +237,14 @@ function renderQuestion(v) {
 
   const inp = $("ansInput");
   if (inp) {
-    inp.addEventListener("input", () => { pick = inp.value; });
+    inp.addEventListener("input", () => {
+      pick = inp.value;
+      // Live-Vorschau für den Quizmaster (zählt nicht als Antwort)
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        if (conn && state && state.question && state.phase === "question") conn.publish(TOPIC.draft, { qid: state.question.id, table: me.table, device: DEVICE, text: String(inp.value).slice(0, 80) }, { qos: 0 });
+      }, 350);
+    });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
   }
   v.querySelectorAll("button[data-opt]").forEach((b) => b.addEventListener("click", () => { pick = b.dataset.opt; render(); }));

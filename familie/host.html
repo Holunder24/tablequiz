@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=2412-sw">
+<link rel="stylesheet" href="../style.css?v=2512-live2">
 </head>
 <body>
 <div class="wrap wide">
@@ -66,10 +66,10 @@
   </div>
 </div>
 
-<script src="../vendor/mqtt.min.js?v=2412-sw"></script>
-<script src="config.js?v=2412-sw"></script>
-<script src="questions.js?v=2412-sw"></script>
-<script src="../common.js?v=2412-sw"></script>
+<script src="../vendor/mqtt.min.js?v=2512-live2"></script>
+<script src="config.js?v=2512-live2"></script>
+<script src="questions.js?v=2512-live2"></script>
+<script src="../common.js?v=2512-live2"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ROUNDS = window.QUIZ_ROUNDS;
@@ -292,6 +292,7 @@ function renderControl() {
   const tsel = $("timerSel"); if (tsel) tsel.addEventListener("change", () => { G.timer = Number(tsel.value); persist(); });
 }
 
+const DRAFTS = {}; // qid -> { tisch: Text, der gerade getippt wird }
 function renderAnswers() {
   const box = $("answers");
   if (!["question", "closed", "reveal"].includes(G.phase)) {
@@ -337,7 +338,8 @@ function renderAnswers() {
       const a = ans[t];
       const p = P[t];
       const btns = canScore ? `<span class="pts-btns">${[[0, "0", "v0"], [0.5, "½", "vh"], [1, "1", "v1"]].map(([v, l, c]) => `<button data-t="${t}" data-v="${v}" class="${c} ${p === v ? "on" : ""}">${l}</button>`).join("")}</span>` : (a ? "✓" : "");
-      return `<tr class="${a ? "" : "empty"}"><td>${esc(tableLabel(t, G.names))}</td><td class="ans">${a ? esc(a.answer) : "—"}</td><td style="text-align:right">${btns}</td></tr>`;
+      const dr = (DRAFTS[id] || {})[t];
+      return `<tr class="${a ? "" : "empty"}"><td>${esc(tableLabel(t, G.names))}</td><td class="ans">${a ? "🔒 " + esc(a.answer) : dr ? `<span class="draft">✏️ ${esc(dr)}</span>` : "—"}</td><td style="text-align:right">${btns}</td></tr>`;
     }).join("") + `</tbody></table>` +
     (G.phase === "question" ? `<p class="muted small">Punkte werden beim Schließen automatisch vorgeschlagen – du kannst sie danach anpassen.</p>` : "");
   box.querySelectorAll(".pts-btns button").forEach((b) => b.addEventListener("click", () => {
@@ -462,7 +464,7 @@ setInterval(() => {
 function start() {
   renderAll();
   conn = connectQuiz({
-    subscribe: [TOPIC.answer, TOPIC.join, TOPIC.hello],
+    subscribe: [TOPIC.answer, TOPIC.join, TOPIC.hello, TOPIC.draft],
     onStatus: (s, on, total) => {
       setStatusDot($("status"), s, on, total);
       const key = s + on;
@@ -473,6 +475,14 @@ function start() {
       if (topic === TOPIC.hello) { publishState(); return; }
       const t = Number(d.table);
       if (!t || t < 1 || t > CFG.tables) return;
+      if (topic === TOPIC.draft) { // Live-Vorschau: nur anzeigen, nichts speichern
+        const dev = String(d.device || "");
+        if (G.owners[t] && dev && G.owners[t] !== dev) return;
+        if (G.phase !== "question" || d.qid !== qid()) return;
+        DRAFTS[d.qid] = DRAFTS[d.qid] || {};
+        DRAFTS[d.qid][t] = String(d.text || "").slice(0, 80);
+        renderAnswers(); return;
+      }
       let changed = false;
       if (!G.joined.includes(t)) { G.joined.push(t); changed = true; logEv("Tisch verbunden", { tisch: t }); }
       // Antwort-Handy: das erste Gerät pro Tisch. Andere Geräte schauen nur zu.

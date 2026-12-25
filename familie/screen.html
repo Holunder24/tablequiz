@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=2412-sw">
+<link rel="stylesheet" href="../style.css?v=2512-live2">
 </head>
 <body class="screen">
 <div class="screen-wrap">
@@ -17,10 +17,10 @@
   </header>
   <main class="screen-main" id="main"></main>
 </div>
-<script src="../vendor/mqtt.min.js?v=2412-sw"></script>
-<script src="../vendor/qrcode.js?v=2412-sw"></script>
-<script src="config.js?v=2412-sw"></script>
-<script src="../common.js?v=2412-sw"></script>
+<script src="../vendor/mqtt.min.js?v=2512-live2"></script>
+<script src="../vendor/qrcode.js?v=2512-live2"></script>
+<script src="config.js?v=2512-live2"></script>
+<script src="../common.js?v=2512-live2"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $("title").textContent = CFG.title;
@@ -72,7 +72,7 @@ function render() {
         h += `<p class="count">🎉 ${winners.length} von ${(state.received || []).length} Tischen lagen richtig</p>`;
       }
     }
-    if (ph === "reveal") h += `<div class="screen-bottom"><div>${estimateListHtml(state, null, 5)}</div><div>${top3Html(state.scores, state.names)}</div></div>`;
+    if (ph === "reveal") h += `<div class="screen-bottom"><div>${estimateListHtml(state, null, 5) || textAnswersHtml(state, null, 6)}</div><div>${top3Html(state.scores, state.names)}</div></div>`;
     m.classList.toggle("compact", ph === "reveal");
     m.innerHTML = h;
     tickTimer(localDeadline, state.timerTotal);

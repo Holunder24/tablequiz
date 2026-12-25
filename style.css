@@ -217,3 +217,10 @@ body.screen { color: #fff; }
 .screen .top3 .ranking li { font-size: 1.6vw; padding: .8vw 1.4vw; }
 .screen .top3 .ranking .pts { font-size: 2vw; }
 .screen .estlist-h { font-size: 1.5vw; }
+
+.ans-table .draft{color:var(--muted,#888);font-style:italic;animation:draftPulse 1.6s ease-in-out infinite}
+@keyframes draftPulse{50%{opacity:.55}}
+.ansrow{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;margin:3px 0;background:rgba(127,127,127,.08)}
+.ansrow.win{background:rgba(40,160,90,.15)}
+.ansrow.wrong{opacity:.85}
+.ansrow.me{outline:2px solid var(--gold,#d4a017)}

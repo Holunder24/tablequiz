@@ -4,7 +4,8 @@ const TOPIC = {
   state: CFG.room + "/state",
   answer: CFG.room + "/answer",
   join: CFG.room + "/join",
-  hello: CFG.room + "/hello"
+  hello: CFG.room + "/hello",
+  draft: CFG.room + "/draft" // was gerade getippt wird (nur für den Quizmaster)
 };
 
 // Verbindet sich mit ALLEN Servern aus config.js gleichzeitig.
@@ -216,6 +217,23 @@ function estimateListHtml(state, myTable, limit) {
   const shown = limit ? rows.slice(0, limit) : rows;
   return `<div class="estlist"><div class="estlist-h">🎯 ${limit && rows.length > limit ? `Die ${limit} besten Schätzungen` : "Alle Schätzungen"}</div>` + shown.map((r, i) =>
     `<div class="estrow ${res[r.t] > 0 ? "win" : ""} ${r.t === myTable ? "me" : ""}"><span>${i + 1}.</span><span>${esc(tableLabel(r.t, state.names))}</span><span><b>${esc(r.a)}</b>${isFinite(r.d) ? ` <small>(${r.d === 0 ? "genau richtig!" : fmtNum(r.d) + " daneben"})</small>` : ""}</span></div>`).join("") + `</div>`;
+}
+// Bei der Auflösung: was alle Tische geantwortet haben (Textfragen), gleiche Antworten zusammengefasst
+function textAnswersHtml(state, myTable, limit) {
+  if (!state.question || state.question.type === "estimate" || !state.given) return "";
+  const res = state.results || {};
+  const groups = {};
+  for (const [t, a] of Object.entries(state.given)) {
+    const key = norm(a) || String(a);
+    const g = (groups[key] = groups[key] || { a, tables: [], p: 0 });
+    g.tables.push(Number(t)); g.p = Math.max(g.p, Number(res[t]) || 0);
+  }
+  const list = Object.values(groups).sort((x, y) => y.p - x.p || y.tables.length - x.tables.length);
+  if (!list.length) return "";
+  const shown = limit ? list.slice(0, limit) : list;
+  const more = limit && list.length > limit ? `<div class="muted small" style="padding:4px 2px">… und ${list.length - limit} weitere</div>` : "";
+  return `<div class="estlist"><div class="estlist-h">💬 Das haben die Tische geantwortet</div>` + shown.map((g) =>
+    `<div class="ansrow ${g.p > 0 ? "win" : "wrong"} ${g.tables.includes(myTable) ? "me" : ""}"><span>${g.p >= 1 ? "✅" : g.p > 0 ? "½" : "❌"}</span><span><b>${esc(g.a)}</b></span><span class="small">${g.tables.map((t) => esc(tableLabel(t, state.names))).join(", ")}</span></div>`).join("") + more + `</div>`;
 }
 function top3Html(scores, names) {
   if (!scores || !scores.length) return "";
