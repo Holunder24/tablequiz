@@ -42,7 +42,7 @@ Eigenes Quiz mit eigenem Raum, gleiche Technik.
 - Nach Änderungen an den Hauptseiten: `python3 scripts/build-familie.py`
 
 ## Freunde-Version (Ordner `freunde/`)
-Fünf Runden mit je 10 Fragen: Trash-TV Germany, Kinderkrankheiten, Anime, Games, Pokémon. Eigener Raum, eigene Farben (`freunde/theme.css`).
+Fünf Runden mit je 15 Fragen: Trash-TV Germany, Kinderkrankheiten, Anime, Games, Pokémon. Eigener Raum, eigene Farben (`freunde/theme.css`).
 - Quizmaster: https://holunder24.github.io/tablequiz/freunde/host.html
 - Tische: QR-Karten aus https://holunder24.github.io/tablequiz/freunde/qr.html
 - Beamer: https://holunder24.github.io/tablequiz/freunde/screen.html

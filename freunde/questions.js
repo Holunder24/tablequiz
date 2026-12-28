@@ -3,7 +3,7 @@
 //       "estimate" = Schätzfrage (Zahl, nächster Tipp bekommt 1 Punkt), display = Anzeige der Lösung
 // info = Moderationstipp zum Vorlesen (sieht nur der Quizmaster)
 
-window.QUIZ_VERSION = "Freunde – 5 Runden";
+window.QUIZ_VERSION = "Freunde – 5 × 15 Fragen";
 
 window.QUIZ_ROUNDS = [
   {
@@ -17,8 +17,13 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "Wer wurde 2004 der allererste Dschungelkönig?", answer: "Costa Cordalis", accept: ["costa cordalis", "cordalis", "kosta kordalis", "costa kordalis", "costa"], info: "Der „Anita“-Sänger gewann die Premiere im Januar 2004. Noch im selben Jahr folgte Désirée Nick als erste Königin." },
       { type: "text", q: "Wer moderiert „Bauer sucht Frau“ in Deutschland seit der ersten Staffel?", answer: "Inka Bause", accept: ["inka bause", "bause", "inka", "inka bauser", "inka pause"], info: "Seit 2005 verkuppelt sie Landwirte mit Alliterationen wie „der schüchterne Schweinebauer“." },
       { type: "text", q: "Wer gewann 2006 die erste Staffel von „Germany’s Next Topmodel“?", answer: "Lena Gercke", accept: ["lena gercke", "gercke", "lena gerke", "gerke", "lena gehrke"], info: "„Ich habe heute leider kein Foto für dich“ galt für alle anderen. Danach wurde sie selbst Moderatorin, unter anderem bei „The Voice of Germany“." },
+      { type: "text", q: "Wer gewann 2003 die allererste Staffel von „Deutschland sucht den Superstar“?", answer: "Alexander Klaws", accept: ["alexander klaws", "klaws", "alex klaws", "alexander klaus"], info: "Sein Siegersong „Take Me Tonight“ ging auf Platz 1. In Erinnerung geblieben ist aus der Staffel trotzdem vor allem Daniel Küblböck." },
+      { type: "text", q: "Welcher Designer kommentiert bei „Shopping Queen“ jeden Fehlgriff aus seinem Atelier?", answer: "Guido Maria Kretschmer", accept: ["guido maria kretschmer", "kretschmer", "guido", "guido kretschmer"], info: "Seit 2012 leidet er mit – und nimmt jeder Kandidatin das Outfit am Ende doch nicht übel." },
+      { type: "text", q: "Welche ungewöhnliche Käsesorte machte Nadine bei „Frauentausch“ zur Legende?", answer: "Erdbeerkäse", accept: ["erdbeerkäse", "erdbeer käse", "erdbeerkaese", "erdbeere", "erdbeer"], info: "Fans kennen sie bis heute nur als „Erdbeerkäse-Nadine“." },
+      { type: "text", q: "„Berlin – Tag & Nacht“ bekam 2013 einen Ableger. In welcher Stadt spielt er?", answer: "Köln („Köln 50667“)", accept: ["köln", "koeln", "köln 50667"], info: "50667 ist die Postleitzahl der Kölner Altstadt." },
       { type: "estimate", q: "Schätzfrage: Wie viel Euro Siegprämie bekommt der Dschungelkönig?", answer: 100000, display: "100.000 €", info: "Zusätzlich zur Gage. 2026 ging die Krone an Gil Ofarim." },
-      { type: "estimate", q: "Schätzfrage: Wie viele Tage dauerte die erste deutsche „Big Brother“-Staffel im Jahr 2000?", answer: 102, display: "102 Tage", info: "Vom 28. Februar bis zum 9. Juni 2000 – rund um die Uhr gefilmt." }
+      { type: "estimate", q: "Schätzfrage: Wie viele Tage dauerte die erste deutsche „Big Brother“-Staffel im Jahr 2000?", answer: 102, display: "102 Tage", info: "Vom 28. Februar bis zum 9. Juni 2000 – rund um die Uhr gefilmt." },
+      { type: "estimate", q: "Schätzfrage: Wie viel Euro dürfen die Kandidatinnen bei „Shopping Queen“ normalerweise ausgeben?", answer: 500, display: "500 €", info: "Dazu gibt es vier Stunden Zeit – für Outfit, Schuhe, Accessoires, Haare und Make-up." }
     ]
   },
   {
@@ -32,8 +37,13 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "Welche Kita-Krankheit ist nach drei Körperteilen benannt, an denen sie Bläschen macht?", answer: "Hand-Fuß-Mund-Krankheit", accept: ["hand fuß mund", "hand fuß mund krankheit", "hand mund fuß", "hand fuss mund", "handfußmund"], info: "Meist harmlos, aber extrem ansteckend. Nicht verwechseln mit der Maul- und Klauenseuche – die trifft Tiere." },
       { type: "text", q: "Baby hat plötzlich hohes Fieber, und erst wenn es weg ist, kommt der Ausschlag. Wie heißt die Krankheit?", answer: "Drei-Tage-Fieber", accept: ["dreitagefieber", "drei tage fieber", "3 tage fieber", "3tagefieber", "dreitagesfieber", "exanthema subitum", "roseola"], info: "Der Name ist Programm: rund drei Tage Fieber, dann ein kurzer Ausschlag und fertig. Auslöser sind Herpesviren." },
       { type: "text", q: "Wofür steht die Abkürzung „MMR“ bei der Impfung? (Alle drei nennen!)", answer: "Masern, Mumps, Röteln", groups: [["masern"], ["mumps"], ["röteln", "roeteln"]], info: "Ein Piks gegen drei Krankheiten. Kommen Windpocken (Varizellen) dazu, heißt er MMRV." },
+      { type: "text", q: "Bei welcher Atemwegserkrankung bellt das Kind nachts wie ein Seehund?", answer: "Pseudokrupp", accept: ["pseudokrupp", "pseudo krupp", "krupp", "krupphusten", "seudokrupp"], info: "Die Schleimhaut am Kehlkopf schwillt an. Klassischer Tipp: Kind beruhigen und an die kühle Nachtluft gehen." },
+      { type: "text", q: "Bei welcher Krankheit sprechen Ärzte wegen des Ausschlags vom „Sternenhimmel“?", answer: "Windpocken", accept: ["windpocken", "varizellen", "feuchtblattern", "wasserpocken"], info: "Flecken, Bläschen und Krusten sind alle gleichzeitig da – wie große und kleine Sterne. In Österreich heißen sie Feuchtblattern." },
+      { type: "text", q: "Zettel in der Kita: „Bitte auf Nissen kontrollieren!“ Von welchem Tier sind Nissen die Eier?", answer: "(Kopf-)Laus", accept: ["laus", "läuse", "laeuse", "kopflaus", "kopfläuse", "kopflaeuse"], info: "Läuse können nicht springen, sie krabbeln von Kopf zu Kopf. Wer sich jetzt am Kopf kratzt, ist nicht allein." },
+      { type: "text", q: "„Schluckimpfung ist süß, … ist grausam“: Vor welcher Krankheit schützte das Stück Würfelzucker?", answer: "Kinderlähmung (Polio)", accept: ["kinderlähmung", "kinderlaehmung", "polio", "poliomyelitis"], info: "Der Spruch lautet „Schluckimpfung ist süß, Kinderlähmung ist grausam“. Heute wird in Deutschland gespritzt statt geschluckt." },
       { type: "estimate", q: "Schätzfrage: In welchem Jahr trat in Deutschland die Masern-Impfpflicht für Kita- und Schulkinder in Kraft?", answer: 2020, display: "2020 (am 1. März)", info: "Das Masernschutzgesetz gilt seit dem 1. März 2020 – nur Tage bevor Corona alles andere verdrängte." },
-      { type: "estimate", q: "Schätzfrage: Keuchhusten hat in China einen Spitznamen, der verrät, wie lange er dauert. Wie viele Tage stecken in dem Namen?", answer: 100, display: "100 – der „100-Tage-Husten“", info: "Übertrieben ist das kaum: Die Hustenanfälle können sich tatsächlich über viele Wochen ziehen." }
+      { type: "estimate", q: "Schätzfrage: Keuchhusten hat in China einen Spitznamen, der verrät, wie lange er dauert. Wie viele Tage stecken in dem Namen?", answer: 100, display: "100 – der „100-Tage-Husten“", info: "Übertrieben ist das kaum: Die Hustenanfälle können sich tatsächlich über viele Wochen ziehen." },
+      { type: "estimate", q: "Schätzfrage: Bevor die bleibenden Zähne kommen – wie viele Zähne hat ein vollständiges Milchgebiss?", answer: 20, display: "20 Milchzähne", info: "Zum Vergleich: Erwachsene haben mit allen Weisheitszähnen 32." }
     ]
   },
   {
@@ -47,8 +57,13 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "„Demon Slayer“: Was trägt Nezuko im Mund, damit sie niemanden beißt?", answer: "Ein Bambusrohr", accept: ["bambus", "bambusrohr", "bambusstück", "bambusstock"], info: "Giyu hat es ihr gleich am Anfang verpasst." },
       { type: "text", q: "„Chihiros Reise ins Zauberland“: In welche Tiere verwandeln sich Chihiros Eltern?", answer: "Schweine", accept: ["schweine", "schwein", "in schweine", "säue"], info: "Weil sie sich ungefragt am Essen der Götter bedienen. Der Film von Studio Ghibli gewann 2003 den Oscar." },
       { type: "text", q: "„Jujutsu Kaisen“: Welches verfluchte Körperteil verschluckt Yuji Itadori?", answer: "Einen Finger (von Sukuna)", accept: ["finger", "einen finger", "sukunas finger", "finger von sukuna"], info: "Insgesamt gibt es 20 Finger von Ryomen Sukuna. Er hatte nämlich vier Arme." },
+      { type: "text", q: "„My Hero Academia“: Unter welchem Heldennamen kämpft Izuku Midoriya?", answer: "Deku", accept: ["deku", "decu", "dekku"], info: "Eigentlich war das ein fieser Spitzname von Bakugo. Izuku machte daraus seinen Heldennamen." },
+      { type: "text", q: "„Fullmetal Alchemist“: Wie heißen die Brüder Edward und Alphonse mit Nachnamen?", answer: "Elric", accept: ["elric", "elrik", "ellric"], info: "Beim Versuch, ihre Mutter zurückzuholen, verlor Ed ein Bein und einen Arm – und Al den ganzen Körper." },
+      { type: "text", q: "„One Piece“: Wie heißt der Koch der Strohhutbande, der nur mit den Beinen kämpft?", answer: "Sanji", accept: ["sanji", "sanji vinsmoke", "sandji", "sanjy"], info: "Seine Hände sind ihm zum Kochen zu wertvoll. Bei schönen Frauen verliert er trotzdem jeden Kampf." },
+      { type: "text", q: "„Spy x Family“: Welche Superkraft hat die kleine Anya?", answer: "Gedankenlesen", accept: ["gedankenlesen", "gedanken lesen", "gedanken", "telepathie", "telepathin", "sie kann gedanken lesen"], info: "Sie weiß als Einzige, dass Papa Spion und Mama Auftragskillerin ist – und findet es großartig. „Waku waku!“" },
       { type: "estimate", q: "Schätzfrage: „Dragon Ball Z“ – Vegeta zerquetscht seinen Scouter, weil Son-Gokus Kampfkraft über … liegt. Welche Zahl nennt er im japanischen Original?", answer: 8000, display: "über 8.000", info: "Das Meme „It’s over 9000!“ kommt aus der englischen Fassung. Im Original und in der deutschen Fassung sind es 8.000." },
-      { type: "estimate", q: "Schätzfrage: „One Piece“ – Wie viele Millionen Berry betrug Ruffys allererstes Kopfgeld? (Zahl in Millionen)", answer: 30, display: "30 Millionen Berry", info: "Das gab es nach dem Sieg über Arlong. Inzwischen steht er bei 3 Milliarden." }
+      { type: "estimate", q: "Schätzfrage: „One Piece“ – Wie viele Millionen Berry betrug Ruffys allererstes Kopfgeld? (Zahl in Millionen)", answer: 30, display: "30 Millionen Berry", info: "Das gab es nach dem Sieg über Arlong. Inzwischen steht er bei 3 Milliarden." },
+      { type: "estimate", q: "Schätzfrage: Wie viele Dragon Balls muss man sammeln, um Shenlong zu rufen?", answer: 7, display: "7 Dragon Balls", info: "Danach verteilen sie sich über die ganze Welt und sind ein Jahr lang nur Steine." }
     ]
   },
   {
@@ -62,8 +77,13 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "In welchem fiktiven US-Bundesstaat spielt „GTA VI“?", answer: "Leonida", accept: ["leonida", "leonidas"], info: "Die Rockstar-Version von Florida, samt Vice City. Das Spiel kam am 19. November 2026 heraus." },
       { type: "text", q: "Welches grüne Minecraft-Monster schleicht sich lautlos an und explodiert?", answer: "Creeper", accept: ["creeper", "kreeper", "kriper", "creper"], info: "Der Creeper entstand aus Versehen: Beim Schweine-Modell waren Höhe und Länge vertauscht." },
       { type: "text", q: "Wie hieß Super Mario ursprünglich, als er 1981 in „Donkey Kong“ zum ersten Mal auftauchte?", answer: "Jumpman", accept: ["jumpman", "jump man", "jumpmän"], info: "Und er war Zimmermann, nicht Klempner. „Mario“ soll er nach dem Vermieter des Nintendo-Lagers in den USA heißen." },
+      { type: "text", q: "„The Witcher“: Wie heißt Geralts Ziehtochter mit den aschblonden Haaren?", answer: "Ciri (Cirilla)", accept: ["ciri", "cirilla", "siri", "ziri"], info: "Voller Name: Cirilla Fiona Elen Riannon. In „The Witcher 3“ sucht Geralt sie durch die halbe Welt." },
+      { type: "text", q: "Wie heißen die drei spielbaren Hauptfiguren von „GTA V“? (Alle drei Vornamen!)", answer: "Michael, Franklin, Trevor", groups: [["michael", "micheal"], ["franklin"], ["trevor", "trever"]], info: "Michael De Santa, Franklin Clinton und Trevor Philips. Der mit der Unterhose ist Trevor." },
+      { type: "text", q: "„Animal Crossing“: Was für ein Tier ist Museumsdirektor Eugen?", answer: "Eule", accept: ["eule", "uhu", "kauz"], info: "Er ist nachtaktiv und schläft tagsüber im Dienst. Und er hat panische Angst vor Insekten – die er trotzdem ausstellen muss." },
+      { type: "text", q: "Welche Belohnung verspricht die KI GLaDOS in „Portal“ – und sie ist eine Lüge?", answer: "Kuchen", accept: ["kuchen", "torte", "cake", "ein kuchen"], info: "„The cake is a lie“ war eines der größten Gaming-Memes der 2000er." },
       { type: "estimate", q: "Schätzfrage: Wie viele Krog-Samen sind in „Zelda: Breath of the Wild“ versteckt?", answer: 900, display: "900 Krog-Samen", info: "Wer alle findet, bekommt als Belohnung – einen goldenen Haufen Kacke. Kein Witz." },
-      { type: "estimate", q: "Schätzfrage: In welchem Jahr kam „GTA V“ heraus?", answer: 2013, display: "2013 (am 17. September)", info: "Damals noch für PS3 und Xbox 360. Bis zum Nachfolger vergingen über 13 Jahre." }
+      { type: "estimate", q: "Schätzfrage: In welchem Jahr kam „GTA V“ heraus?", answer: 2013, display: "2013 (am 17. September)", info: "Damals noch für PS3 und Xbox 360. Bis zum Nachfolger vergingen über 13 Jahre." },
+      { type: "estimate", q: "Schätzfrage: Wie viele Erdblöcke passen in „Minecraft“ auf einen Stapel?", answer: 64, display: "64 Blöcke", info: "Enderperlen, Schneebälle und Schilder schaffen übrigens nur 16." }
     ]
   },
   {
@@ -77,8 +97,13 @@ window.QUIZ_ROUNDS = [
       { type: "text", q: "Welches legendäre Pokémon wurde aus dem Erbgut von Mew geklont?", answer: "Mewtu", accept: ["mewtu", "mewtwo", "mewto", "mew tu"], info: "Nummer 150 im Pokédex und der Star des ersten Kinofilms." },
       { type: "text", q: "Aus welcher Stadt kommt Ash?", answer: "Alabastia", accept: ["alabastia", "alabasta", "pallet town"], info: "Dort hat auch Professor Eich sein Labor." },
       { type: "text", q: "Welches Pokémon schläft in den ersten Spielen mitten auf der Straße und lässt niemanden vorbei?", answer: "Relaxo", accept: ["relaxo", "snorlax", "relaxxo"], info: "Wecken kann man es nur mit der Pokéflöte." },
+      { type: "text", q: "Welcher Arenaleiter reist mit Ash und verliebt sich in jede Schwester Joy und jede Officer Rocky?", answer: "Rocko", accept: ["rocko", "roko", "brock", "rokko"], info: "Der Arenaleiter von Marmoria City. Seine Augen sieht man so gut wie nie offen." },
+      { type: "text", q: "Team Rocket fliegt davon: „Das war wohl mal wieder ein Schuss in den …“?", answer: "Ofen", accept: ["ofen", "in den ofen", "den ofen"], info: "Bitte im Chor – und danach das „Pling“ am Himmel nicht vergessen." },
+      { type: "text", q: "Welches traurige Pokémon trägt den Schädel seiner toten Mutter auf dem Kopf?", answer: "Tragosso", accept: ["tragosso", "tragoso", "cubone", "tragossa"], info: "Die Entwicklung heißt Knogga. In Lavandia lernt man im Spiel die Geschichte der Mutter kennen." },
+      { type: "text", q: "Welches lila Schleim-Pokémon kann sich in jedes andere Pokémon verwandeln?", answer: "Ditto", accept: ["ditto", "dito", "dittho"], info: "Und wer Pokémon züchtet, weiß: Ditto paart sich mit fast allem." },
       { type: "estimate", q: "Schätzfrage: Wie viele Kilo wiegt Relaxo laut Pokédex?", answer: 460, display: "460 kg", info: "Bei 2,10 Metern Größe. Satt ist es angeblich erst nach 400 Kilo Futter am Tag." },
-      { type: "estimate", q: "Schätzfrage: In wie viele verschiedene Pokémon kann sich Evoli entwickeln?", answer: 8, display: "8 Entwicklungen", info: "Aquana, Blitza, Flamara, Psiana, Nachtara, Folipurba, Glaziola und Feelinara." }
+      { type: "estimate", q: "Schätzfrage: In wie viele verschiedene Pokémon kann sich Evoli entwickeln?", answer: 8, display: "8 Entwicklungen", info: "Aquana, Blitza, Flamara, Psiana, Nachtara, Folipurba, Glaziola und Feelinara." },
+      { type: "estimate", q: "Schätzfrage: Wie viele Pokémon gibt es in der ersten Generation, Mew mitgezählt?", answer: 151, display: "151", info: "Mew wurde heimlich in letzter Minute ins Spiel geschmuggelt. Inzwischen sind es über 1.000." }
     ]
   }
 ];
