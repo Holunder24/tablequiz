@@ -41,6 +41,12 @@ Eigenes Quiz mit eigenem Raum, gleiche Technik.
 - Fragen: `familie/questions.js`, Einstellungen: `familie/config.js`
 - Nach Änderungen an den Hauptseiten: `python3 scripts/build-familie.py`
 
+## Freunde-Version (Ordner `freunde/`)
+Fünf Runden mit je 10 Fragen: Trash-TV Germany, Kinderkrankheiten, Anime, Games, Pokémon. Eigener Raum, eigene Farben (`freunde/theme.css`).
+- Quizmaster: https://holunder24.github.io/tablequiz/freunde/host.html
+- Tische: QR-Karten aus https://holunder24.github.io/tablequiz/freunde/qr.html
+- Beamer: https://holunder24.github.io/tablequiz/freunde/screen.html
+
 ## Neu
 - Timer pro Frage (Quizmaster wählt 30–120 Sek. oder aus; +30 Sek.; schließt automatisch)
 - Schätzfragen: alle Tipps sortiert nach Abstand bei der Auflösung

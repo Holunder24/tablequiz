@@ -1,0 +1,14 @@
+:root {
+  --bg: #1a1038;
+  --bg2: #3a1a5e;
+  --card: #faf7ff;
+  --ink: #221a33;
+  --muted: #6d6580;
+  --red: #c2187a;
+  --red-d: #97105d;
+  --gold: #ffcb3d;
+  --line: #e2daf0;
+}
+button.secondary { background: #e8e0f5; }
+button.secondary:hover { background: #d9cdee; }
+button:disabled { background: #aaa2ba; }
